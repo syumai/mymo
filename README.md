@@ -44,9 +44,9 @@ The smoke test opens a real WebView, follows a relative Markdown link and checks
 
 On macOS, `make package` builds a universal DMG. To build every target, install NSIS with `brew install makensis` and run `make packages`. The resulting `dist/assets/` contains 11 packages and SHA256SUMS. Open `dist/index.html` for the offline download page.
 
-The workflow definitions are staged in `automation/`. To enable them, move both files to `.github/workflows/` with a GitHub credential allowed to update workflows. Test checks the app on three operating systems and builds all targets on pushes to main and on pull requests.
+The [Test workflow](.github/workflows/ci.yml) runs unit tests, Go vet and a real WebView smoke test on macOS, Linux and Windows for every pull request and push to main. The macOS job also builds all seven targets and verifies the package checksums.
 
-Releases are manual. After reviewing the changes, a maintainer pushes a `vX.Y.Z` tag. Once enabled, the Release workflow tests and packages that tag, then uses GoReleaser to create a **draft** on GitHub. Review the assets and signing status before publishing. Regular merges and dependency updates do not trigger a release. To create the draft locally, run `make release` at the tag with GoReleaser v2 and GITHUB_TOKEN available. Use only one release path per tag.
+Releases are manual. After reviewing the changes, a maintainer pushes a `vX.Y.Z` tag. The [Release workflow](.github/workflows/release.yml) tests and packages that tag, then uses GoReleaser to create a **draft** on GitHub. Review the assets and signing status before publishing. Regular merges and dependency updates do not trigger a release. To create the draft locally, run `make release` at the tag with GoReleaser v2 and GITHUB_TOKEN available. Use only one release path per tag.
 
 ## Credits and licenses
 

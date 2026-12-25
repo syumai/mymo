@@ -2,7 +2,7 @@
 
 **Powered by [k1LoW/mo](https://github.com/k1LoW/mo)**
 
-Thank you to [Ken'ichiro Oyama (k1LoW)](https://github.com/k1LoW) and the mo contributors for the Markdown viewer, search, live preview and [original logo](LICENSE-mo). mymo is an unofficial desktop app maintained by syumai and built with [MyGo](https://github.com/egoist/mygo).
+Thank you to [k1LoW](https://github.com/k1LoW) and the mo contributors for the Markdown viewer, search, live preview and [original logo](LICENSE-mo). mymo is an unofficial desktop app maintained by syumai and built with [MyGo](https://github.com/egoist/mygo).
 
 [Browse mymo releases](https://github.com/syumai/mymo/releases) · [Get the original mo](https://github.com/k1LoW/mo/releases)
 

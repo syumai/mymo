@@ -4,7 +4,7 @@
 
 **An unofficial desktop app for [k1LoW/mo](https://github.com/k1LoW/mo), the local Markdown viewer.**
 
-[Ken'ichiro Oyama (k1LoW)](https://github.com/k1LoW) and the **mo** contributors built the viewer you see here. Markdown rendering, search, the table of contents, file watching and live preview all come from mo. Thank you for sharing both the code and the original logo.
+[k1LoW](https://github.com/k1LoW) and the **mo** contributors built the viewer you see here. Markdown rendering, search, the table of contents, file watching and live preview all come from mo. Thank you for sharing both the code and the original logo.
 
 mymo adds native windows, file dialogs, file associations and desktop installers using [MyGo](https://github.com/egoist/mygo). It is maintained independently by [syumai](https://github.com/syumai). For the original browser and command-line experience, [get mo directly](https://github.com/k1LoW/mo#readme).
 
@@ -50,4 +50,4 @@ Releases are manual. After reviewing the changes, a maintainer pushes a `vX.Y.Z`
 
 ## Credits and licenses
 
-mymo is [MIT licensed](LICENSE). The icon preserves the original shape and color of [mo's logo](https://github.com/k1LoW/mo/blob/main/images/logo.svg) and adds a desktop background. The [mo code and logo](LICENSE-mo) are MIT licensed, copyright © 2026 Ken'ichiro Oyama. Each package includes notices for mo, MyGo and other dependencies.
+mymo is [MIT licensed](LICENSE). The icon preserves the original shape and color of [mo's logo](https://github.com/k1LoW/mo/blob/main/images/logo.svg) and adds a desktop background. The [mo code and logo](LICENSE-mo) are MIT licensed. Each package includes notices for mo, MyGo and other dependencies.

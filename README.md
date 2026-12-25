@@ -2,27 +2,27 @@
 
 # mymo
 
-**[k1LoW/mo](https://github.com/k1LoW/mo) をデスクトップで使うための非公式 Markdown ビュワーです。**
+**An unofficial desktop app for [k1LoW/mo](https://github.com/k1LoW/mo), the local Markdown viewer.**
 
-Markdown の描画、検索、目次、ファイルの監視とライブプレビューは、[Ken'ichiro Oyama (k1LoW)](https://github.com/k1LoW) さんとコントリビューターの皆さんが開発した **mo** をそのまま利用しています。素晴らしいビュワーと、再利用できる形で公開されているコードとロゴに感謝します。
+[k1LoW](https://github.com/k1LoW) and the **mo** contributors built the viewer you see here. Markdown rendering, search, the table of contents, file watching and live preview all come from mo. Thank you for sharing both the code and the original logo.
 
-mymo は [MyGo](https://github.com/egoist/mygo) でウィンドウ、ファイル選択、OS の関連付けと配布パッケージを追加します。mo の公式配布物ではありません。ブラウザや CLI で使う場合は [本家 mo の README](https://github.com/k1LoW/mo#readme) をご覧ください。
+mymo adds native windows, file dialogs, file associations and desktop installers using [MyGo](https://github.com/egoist/mygo). It is maintained independently by [syumai](https://github.com/syumai). For the original browser and command-line experience, [get mo directly](https://github.com/k1LoW/mo#readme).
 
-[ダウンロードガイド](DOWNLOAD.md) · [GitHub Releases](https://github.com/syumai/mymo/releases) · [本家 mo](https://github.com/k1LoW/mo)
+[Download guide](DOWNLOAD.md) · [GitHub Releases](https://github.com/syumai/mymo/releases) · [Upstream mo](https://github.com/k1LoW/mo)
 
-![mymo で Markdown を表示した様子](docs/preview.png)
+![A Markdown document rendered by mo inside mymo](docs/preview.png)
 
-## 使い方
+## Read a document
 
-- ファイルをウィンドウにドロップするか、⌘O（Windows・Linux は Ctrl+O）で複数のファイルを選べます。
-- 外部エディタで保存すると表示が更新されます。ファイルを閉じる操作で元のファイルは削除されません。
-- Help メニューから mo のバージョン、本家リポジトリ、同梱ライセンスを確認できます。
+- Drop Markdown files onto the window or press **⌘O** on macOS or **Ctrl+O** on Windows and Linux. You can select several files at once.
+- Save changes in your editor to update the preview. Closing a document in mymo leaves the file on disk.
+- Open **Help** to see the bundled mo version, visit the upstream project or read the licenses.
 
-閲覧に mo、Go、Node.js のインストールは不要です。mo のハンドラーをアプリ内の専用 URL から呼び出し、TCP ポートを開きません。mo と同様に、文書中のリモート画像を読み込む場合があり、相対リンクからローカルファイルを開けます。信頼できる文書で使用してください。
+The app includes mo and its frontend. You do not need to install mo, Go or Node.js. MyGo routes requests to mo inside the app without opening a TCP port. As in mo, documents can load remote images and link to local files. Open documents you trust.
 
-## 開発
+## Development
 
-Go 1.27.3 以上、Node.js 24 以降、pnpm 10、make を用意してください。初回ビルドにはネットワーク接続が必要です。
+Install Go 1.27.3 or later, Node.js 24 or later, pnpm 10 and make. The first build downloads dependencies.
 
 ```sh
 make prepare
@@ -31,23 +31,23 @@ make test
 make smoke
 ```
 
-`make smoke` は実際の WebView を開き、一時ファイルの表示、相対リンク、保存時の自動更新を検証します。Linux では GTK 3 と WebKitGTK 4.1 が必要です。Windows で make を使わない場合は `node scripts/prepare.mjs` のあとに `go run .` を実行してください。
+The smoke test opens a real WebView, follows a relative Markdown link and checks that the page updates after a file changes. Linux needs GTK 3 and WebKitGTK 4.1. On Windows without make, run `node scripts/prepare.mjs` followed by `go run .`.
 
-## mo への追従
+## Keeping up with mo
 
-- バージョンとチェックサムはルートの `go.mod` と `go.sum` で管理します。Dependabot が mo を毎日確認し、単独の PR で更新します。他の Go モジュールは通常の更新に 7 日の待機期間を設け、GitHub Actions は週次で確認します。
-- `make prepare` が Go のモジュールキャッシュから `.build/mo` にコピーし、ビルド用の `go.work` を生成します。mo のフロントエンドは本家の pnpm ロックファイルを固定してビルドします。
-- `upstream/` は mo の internal パッケージを利用するためのローカル専用アダプターと、起動画面、ファイル選択ボタン、ドロップ処理の差し替えだけを含みます。本家へのパッチ適用やソースの同期は不要です。内部 API やファイル構成が変わった場合はこの境界を見直します。
-- 更新後は `make test smoke` を実行します。ロゴが変更された場合は macOS で `make icon` を実行し、アイコンと [原著作権表示](LICENSE-mo) を確認してください。
+- The root `go.mod` and `go.sum` pin mo. Dependabot checks daily and keeps mo updates in their own pull requests. Other Go dependencies have a seven-day cooldown for routine updates. Dependabot checks GitHub Actions weekly.
+- `make prepare` copies mo from the verified Go module cache to `.build/mo` and generates a local `go.work`. It builds the frontend using mo's own frozen pnpm lockfile.
+- The small local module in `upstream/` exposes the internal mo server APIs that mymo needs. Three frontend replacements adapt the empty state, file picker and file drops. No upstream source tree or patch series is maintained here.
+- After an update, run `make test smoke`. If mo changes its logo, run `make icon` on macOS and review the icon and [upstream notice](LICENSE-mo).
 
-## パッケージと手動リリース
+## Packaging and releases
 
-macOS で `make package` を実行すると Universal DMG ができます。全 OS をまとめてビルドする場合は NSIS（`brew install makensis`）を用意し、`make packages` を実行します。`dist/assets/` に 11 個の配布ファイルと SHA256SUMS をまとめます。配布ページは `dist/index.html` から開けます。
+On macOS, `make package` builds a universal DMG. To build every target, install NSIS with `brew install makensis` and run `make packages`. The resulting `dist/assets/` contains 11 packages and SHA256SUMS. Open `dist/index.html` for the offline download page.
 
-GitHub Actions の設定は `automation/` に用意しています。CI を有効にするには、ワークフローを変更できる権限でこの 2 ファイルを `.github/workflows/` に移動してください。Test は main と PR で 3 OS の動作と全ターゲットのビルドを確認します。
+The [Test workflow](.github/workflows/ci.yml) runs unit tests, Go vet and a real WebView smoke test on macOS, Linux and Windows for every pull request and push to main. The macOS job also builds all seven targets and verifies the package checksums.
 
-リリースはメンテナーがバージョンを決めて開始します。通常の依存更新や main へのマージではリリースしません。リリース対象のコミットに `vX.Y.Z` 形式のタグを付け、タグを push すると、Release ワークフローがテストと全ビルドを実行し、GoReleaser で GitHub Release の下書きを作ります。内容と署名を確認してから手動で公開してください。ローカルから下書きを作る場合は、そのタグ上で GoReleaser v2 と GITHUB_TOKEN を用意し、ワークフローとの重複を避けて `make release` を実行します。
+Releases are manual. After reviewing the changes, a maintainer pushes a `vX.Y.Z` tag. The [Release workflow](.github/workflows/release.yml) tests and packages that tag, then uses GoReleaser to create a **draft** on GitHub. Review the assets and signing status before publishing. Regular merges and dependency updates do not trigger a release. To create the draft locally, run `make release` at the tag with GoReleaser v2 and GITHUB_TOKEN available. Use only one release path per tag.
 
-## ライセンス
+## Credits and licenses
 
-mymo は [MIT](LICENSE) です。アイコンは [mo のオリジナルロゴ](https://github.com/k1LoW/mo/blob/main/images/logo.svg) の形と色を保ち、デスクトップ用の背景を加えています。mo のコードとロゴは [MIT](LICENSE-mo) です。Copyright © 2026 Ken'ichiro Oyama. MyGo とその他の依存ライブラリのライセンスは配布物の notices ディレクトリに同梱します。
+mymo is [MIT licensed](LICENSE). The icon preserves the original shape and color of [mo's logo](https://github.com/k1LoW/mo/blob/main/images/logo.svg) and adds a desktop background. The [mo code and logo](LICENSE-mo) are MIT licensed. Each package includes notices for mo, MyGo and other dependencies.

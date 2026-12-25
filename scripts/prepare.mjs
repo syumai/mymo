@@ -38,7 +38,7 @@ mkdirSync(notices, { recursive: true });
 cpSync("LICENSE", join(notices, "mymo.txt"));
 cpSync(join(dest, "LICENSE"), join(notices, "mo.txt"));
 writeFileSync(join(notices, "README.txt"), `mymo is powered by k1LoW/mo ${mo.Version}.
-Markdown rendering, search, live preview and logo by Ken'ichiro Oyama (k1LoW) and the mo project.
+Markdown rendering, search, live preview and logo by k1LoW and the mo project.
 https://github.com/k1LoW/mo
 See mo.txt for mo's MIT license.
 

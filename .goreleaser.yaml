@@ -13,7 +13,7 @@ release:
   header: |
     **Powered by [k1LoW/mo](https://github.com/k1LoW/mo) {{ .Env.MO_VERSION }}**
 
-    Thank you to [Ken'ichiro Oyama (k1LoW)](https://github.com/k1LoW) and the mo contributors
+    Thank you to [k1LoW](https://github.com/k1LoW) and the mo contributors
     for the Markdown viewer, search, file watching and original logo.
     mymo is an independent desktop wrapper using [MyGo](https://github.com/egoist/mygo).
 

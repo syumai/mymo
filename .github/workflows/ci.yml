@@ -24,7 +24,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./
-      - run: node scripts/prepare.mjs
+      - if: runner.os == 'macOS'
+        run: make prepare
+      - if: runner.os != 'macOS'
+        run: node scripts/prepare.mjs
       - run: go test ./...
       - run: go vet ./...
       - if: runner.os == 'Linux'

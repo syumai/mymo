@@ -23,7 +23,7 @@ func (v *viewer) about() {
 	result, err := mygo.Dialog.Message(mygo.MessageOptions{
 		Parent: v.win, Type: mygo.MessageInfo, Title: "About mymo",
 		Message: fmt.Sprintf("mymo %s  ·  Powered by mo %s", mygo.App.Version(), version.Version),
-		Detail:  "The Markdown viewer, search, live preview and original logo are the work of Ken'ichiro Oyama (k1LoW) and the mo project. Thank you to everyone who makes mo possible.\n\n" + upstreamURL + "\n\nmymo is an independent desktop wrapper built with MyGo. Both mo and mymo are MIT licensed.",
+		Detail:  "The Markdown viewer, search, live preview and original logo are the work of k1LoW and the mo project. Thank you to everyone who makes mo possible.\n\n" + upstreamURL + "\n\nmymo is an independent desktop wrapper built with MyGo. Both mo and mymo are MIT licensed.",
 		Buttons: []string{"OK", "Visit k1LoW/mo", "Licenses"}, CancelButton: 0,
 	})
 	if err != nil {

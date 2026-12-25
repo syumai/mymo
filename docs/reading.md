@@ -1,19 +1,19 @@
-# ローカルで Markdown を読む
+# Reading local Markdown
 
-**mymo** は、[k1LoW/mo](https://github.com/k1LoW/mo) をデスクトップで使うための非公式アプリです。表示、検索、ファイルの変更検知は mo が担っています。
+**mymo** brings [k1LoW/mo](https://github.com/k1LoW/mo) to the desktop. The preview, search and file watcher all come from mo.
 
 > [!TIP]
-> エディタでこのファイルを保存すると、開いているプレビューにも変更が反映されます。
+> Save this file in your editor to see your changes appear here.
 
-## 読みたい場所へ移動する
+## Find your place
 
-サイドバーから複数のファイルを切り替えられます。長い文書では目次を開いて、目的の見出しへ移動できます。
+Open several files at once and switch between them in the sidebar. In longer documents, use the table of contents to jump to a heading.
 
-| 操作 | macOS | Windows・Linux |
+| Action | macOS | Windows and Linux |
 | --- | --- | --- |
-| ファイルを開く | ⌘ O | Ctrl O |
-| 再読み込み | ⌘ R | Ctrl R |
+| Open files | ⌘O | Ctrl+O |
+| Reload | ⌘R | Ctrl+R |
 
-## さらに詳しく
+## Learn more
 
-Markdown 表示の機能や対応記法については [mo の README](https://github.com/k1LoW/mo#readme) をご覧ください。デスクトップ部分には [MyGo](https://github.com/egoist/mygo) を使用しています。
+See [mo’s README](https://github.com/k1LoW/mo#readme) for supported Markdown features. The desktop app uses [MyGo](https://github.com/egoist/mygo) for windows, menus and file dialogs.

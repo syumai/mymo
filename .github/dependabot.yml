@@ -6,6 +6,8 @@ updates:
       interval: daily
       time: "08:00"
       timezone: Asia/Tokyo
+    allow:
+      - dependency-type: all
     ignore:
       - dependency-name: github.com/k1LoW/mo/desktop
     groups:
@@ -21,6 +23,9 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: monday
+      time: "08:30"
+      timezone: Asia/Tokyo
     groups:
       actions:
         patterns: ["*"]

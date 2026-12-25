@@ -1,6 +1,7 @@
 {
   "name": "mymo",
   "identifier": "app.syumai.mymo",
+  "i18n": { "source": "en", "dir": "locales" },
   "version": "0.1.0",
   "license": "MIT",
   "copyright": "Copyright © 2026 syumai",

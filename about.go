@@ -7,27 +7,28 @@ import (
 
 	"github.com/egoist/mygo"
 	"github.com/k1LoW/mo/version"
+	"github.com/syumai/mymo/locales"
 )
 
 const upstreamURL = "https://github.com/k1LoW/mo"
 
-func (v *viewer) helpMenu() *mygo.MenuItem {
-	return &mygo.MenuItem{Label: "Help", Submenu: []*mygo.MenuItem{
-		{Label: "About mymo and mo…", Click: func(*mygo.MenuItem, *mygo.Window) { v.about() }},
-		{Label: "Visit k1LoW/mo on GitHub", Click: func(*mygo.MenuItem, *mygo.Window) { external(upstreamURL) }},
-		{Label: "Licenses and acknowledgments", Click: func(*mygo.MenuItem, *mygo.Window) { showLicenses() }},
+func helpMenu() *mygo.MenuItem {
+	return &mygo.MenuItem{Label: locales.Help(), Submenu: []*mygo.MenuItem{
+		{Label: locales.AboutMenu(), Click: func(_ *mygo.MenuItem, w *mygo.Window) { about(w) }},
+		{Label: locales.Visit(), Click: func(*mygo.MenuItem, *mygo.Window) { external(upstreamURL) }},
+		{Label: locales.CreditsMenu(), Click: func(*mygo.MenuItem, *mygo.Window) { showLicenses() }},
 	}}
 }
 
-func (v *viewer) about() {
+func about(w *mygo.Window) {
 	result, err := mygo.Dialog.Message(mygo.MessageOptions{
-		Parent: v.win, Type: mygo.MessageInfo, Title: "About mymo",
+		Parent: w, Type: mygo.MessageInfo, Title: locales.AboutTitle(),
 		Message: fmt.Sprintf("mymo %s  ·  Powered by mo %s", mygo.App.Version(), version.Version),
-		Detail:  "The Markdown viewer, search, live preview and original logo are the work of k1LoW and the mo project. Thank you to everyone who makes mo possible.\n\n" + upstreamURL + "\n\nmymo is an independent desktop wrapper built with MyGo. Both mo and mymo are MIT licensed.",
-		Buttons: []string{"OK", "Visit k1LoW/mo", "Licenses"}, CancelButton: 0,
+		Detail:  locales.Credits() + "\n\n" + upstreamURL + "\n\n" + locales.License(),
+		Buttons: []string{"OK", locales.VisitButton(), locales.Licenses()}, CancelButton: 0,
 	})
 	if err != nil {
-		mygo.Dialog.Error("About mymo", err.Error())
+		mygo.Dialog.Error(locales.AboutTitle(), err.Error())
 		return
 	}
 	switch result.Button {
@@ -48,6 +49,6 @@ func showLicenses() {
 		err = mygo.Shell.OpenPath(dir)
 	}
 	if err != nil {
-		mygo.Dialog.Error("Could not open licenses", err.Error())
+		mygo.Dialog.Error(locales.LicenseError(), err.Error())
 	}
 }

@@ -5,7 +5,7 @@ MYGO = go run github.com/egoist/mygo/cmd/mygo@$(MYGO_VERSION)
 .PHONY: icon prepare run test smoke package clean
 prepare: .build/prepared
 
-.build/prepared: LICENSE go.mod go.sum scripts/prepare.mjs $(wildcard upstream/*) resources/icon.png
+.build/prepared: LICENSE go.mod go.sum scripts/prepare.mjs scripts/localize.mjs $(wildcard upstream/*) resources/icon.png
 	rm -f $@
 	node scripts/prepare.mjs
 	touch $@

@@ -1,3 +1,4 @@
+import { localize } from "./localize.mjs";
 import { execFileSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,9 +30,17 @@ for (const file of ["hooks/useSSE.ts", "components/RestartButton.tsx", "componen
   cpSync(join("upstream", file.split("/").pop()), target);
 }
 cpSync("resources/icon.png", join(frontend, "public/mymo.png"));
+cpSync("upstream/Settings.tsx", join(frontend, "src/components/Settings.tsx"));
+cpSync("upstream/desktop.ts", join(frontend, "src/desktop.ts"));
+cpSync("upstream/desktop.css", join(frontend, "src/desktop.css"));
+const index = join(frontend, "index.html");
+const html = readFileSync(index, "utf8");
+if (!html.includes("/src/main.tsx")) throw Error("mo entry point changed");
+writeFileSync(index, html.replace("/src/main.tsx", "/src/desktop.ts"));
 
 const run = args => execFileSync("pnpm", args, { cwd: frontend, stdio: "inherit", shell: process.platform === "win32" });
 run(["install", "--frozen-lockfile"]);
+localize(frontend);
 run(["run", "build"]);
 
 const notices = ".build/notices";

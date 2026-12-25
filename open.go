@@ -4,7 +4,6 @@ import (
 	"cmp"
 	"context"
 	"errors"
-	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -12,6 +11,7 @@ import (
 	"strings"
 
 	mo "github.com/k1LoW/mo/desktop"
+	"github.com/syumai/mymo/locales"
 )
 
 func markdown(path string) bool {
@@ -32,7 +32,7 @@ func openPaths(ctx context.Context, state *mo.State, paths []string) (string, er
 		firstErr = cmp.Or(firstErr, err)
 	}
 	if active == "" && firstErr == nil && len(paths) > 0 {
-		firstErr = errors.New("Choose Markdown files or folders containing Markdown files.")
+		firstErr = errors.New(locales.EmptySelection())
 	}
 	return active, firstErr
 }
@@ -99,7 +99,7 @@ func addFolder(ctx context.Context, state *mo.State, dir string) (string, error)
 		return active, err
 	}
 	if active == "" && firstErr == nil {
-		firstErr = fmt.Errorf("No Markdown files found in %s.", dir)
+		firstErr = errors.New(locales.EmptyFolder(dir))
 	}
 	return active, firstErr
 }

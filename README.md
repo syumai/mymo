@@ -21,6 +21,12 @@ mymo adds native windows, file dialogs, file associations and desktop installers
 - Save changes in your editor to update the preview. Closing a document in mymo leaves the file on disk.
 - Open **Help** to see the bundled mo version, visit the upstream project or read the licenses.
 
+### Reading preferences and windows
+
+Open **View → Settings…** (⌘, or Ctrl+,) or use the sliders in the lower right. The interface follows the system language, with English and Japanese available. Choose separate installed fonts for text and code. Automatic mode uses Japanese fallback fonts for Japanese text. Choose **mo default** for mo’s original font stack. The **A** button still controls text size.
+
+Use the sidebar to switch files. To compare two documents, choose **Open in new window** from a file’s menu, or ⌘-click / Ctrl-click a Markdown link. **File → New Window** (⌘N or Ctrl+N) starts an empty window. Each window has its own document list and navigation. Use your desktop’s window tiling to read side by side.
+
 The app includes mo and its frontend. You do not need to install mo, Go or Node.js. MyGo routes requests to mo inside the app without opening a TCP port. As in mo, documents can load remote images and link to local files. Open documents you trust.
 
 ## Development
@@ -40,7 +46,7 @@ The smoke test opens a real WebView, follows a relative Markdown link and checks
 
 - The root `go.mod` and `go.sum` pin mo. Dependabot checks daily and keeps mo updates in their own pull requests. Other Go dependencies have a seven-day cooldown for routine updates. Dependabot checks GitHub Actions weekly.
 - `make prepare` copies mo from the verified Go module cache to `.build/mo` and generates a local `go.work`. It builds the frontend using mo's own frozen pnpm lockfile.
-- The small local module in `upstream/` exposes the internal mo server APIs that mymo needs. Small frontend adapters handle the empty state, file picker and file drops. On Windows, WebView2 buffers event streams, so mymo checks file metadata every half second. Other platforms use mo’s event stream. No upstream source tree or patch series is maintained here.
+- The small local module in `upstream/` exposes the internal mo server APIs that mymo needs. Frontend adapters provide the desktop controls. `scripts/localize.mjs` translates matching UI literals in the temporary copy and reports changed labels during a build. Native messages live in `locales/`. Regenerate their Go accessors with the pinned MyGo CLI’s `generate` command after changing keys. On Windows, WebView2 buffers event streams, so mymo checks file metadata every half second. Other platforms use mo’s event stream. No upstream source tree or patch series is maintained here.
 - After an update, run `make test smoke`. If mo changes its logo, run `make icon` on macOS and review the icon and [upstream notice](LICENSE-mo).
 
 ## Packaging and releases

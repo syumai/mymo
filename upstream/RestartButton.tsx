@@ -1,3 +1,4 @@
+import { Settings } from "./Settings";
 import { openPicker, pickers } from "./EmptyGroupMessage";
 
 // Use mo's server restart control slot for the desktop pickers.
@@ -18,6 +19,7 @@ export function RestartButton() {
           </svg>
         </button>
       ))}
+      <Settings />
     </div>
   );
 }

@@ -37,7 +37,7 @@ The smoke test opens a real WebView, follows a relative Markdown link and checks
 
 - The root `go.mod` and `go.sum` pin mo. Dependabot checks daily and keeps mo updates in their own pull requests. Other Go dependencies have a seven-day cooldown for routine updates. Dependabot checks GitHub Actions weekly.
 - `make prepare` copies mo from the verified Go module cache to `.build/mo` and generates a local `go.work`. It builds the frontend using mo's own frozen pnpm lockfile.
-- The small local module in `upstream/` exposes the internal mo server APIs that mymo needs. Three frontend replacements adapt the empty state, file picker and file drops. No upstream source tree or patch series is maintained here.
+- The small local module in `upstream/` exposes the internal mo server APIs that mymo needs. Small frontend adapters handle the empty state, file picker and file drops. On Windows, WebView2 buffers event streams, so mymo checks file metadata every half second. Other platforms use mo’s event stream. No upstream source tree or patch series is maintained here.
 - After an update, run `make test smoke`. If mo changes its logo, run `make icon` on macOS and review the icon and [upstream notice](LICENSE-mo).
 
 ## Packaging and releases

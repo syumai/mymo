@@ -121,3 +121,50 @@ func TestInternalPage(t *testing.T) {
 		}
 	}
 }
+
+func TestWebView2OpenAndRefresh(t *testing.T) {
+	state := newState(t)
+	dir := t.TempDir()
+	first := filepath.Join(dir, "first.md")
+	second := filepath.Join(dir, "second.md")
+	for _, path := range []string{first, second} {
+		if err := os.WriteFile(path, []byte("# Hello"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	id, err := add(state, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := webView2(handler(state, func() { t.Error("unexpected dialog") }))
+	for _, test := range []struct {
+		origin string
+		code   int
+	}{
+		{"http://other.localhost", 403}, {"http://mygo.localhost", 200},
+	} {
+		req := httptest.NewRequest("POST", "mygo://localhost/_/api/groups/default/files/open", strings.NewReader(`{"fileId":"`+id+`","path":"second.md"}`))
+		req.Header.Set("Origin", test.origin)
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, req)
+		if w.Code != test.code {
+			t.Fatalf("%s: got %d, %s", test.origin, w.Code, w.Body.String())
+		}
+	}
+	snapshot := func() string {
+		w := httptest.NewRecorder()
+		revisions(state)(w, httptest.NewRequest("GET", "/mymo/revisions", nil))
+		var files map[string]string
+		if err := json.Unmarshal(w.Body.Bytes(), &files); err != nil || len(files) != 2 || files[id] == "" {
+			t.Fatalf("invalid snapshot %s: %v", w.Body, err)
+		}
+		return w.Body.String()
+	}
+	before := snapshot()
+	if err := os.WriteFile(second, []byte("# Updated"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if before == snapshot() {
+		t.Fatal("edit was not detected")
+	}
+}

@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"time"
@@ -187,5 +188,10 @@ func handler(state *mo.State, pick func()) http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 		go mygo.RunOnMain(pick)
 	})
-	return http.NewCrossOriginProtection().Handler(routes)
+	protected := http.NewCrossOriginProtection().Handler(routes)
+	if runtime.GOOS == "windows" {
+		routes.HandleFunc("GET /mymo/revisions", revisions(state))
+		return webView2(protected)
+	}
+	return protected
 }

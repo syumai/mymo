@@ -1,21 +1,21 @@
-# mymo ダウンロードガイド
+# Download mymo
 
 **Powered by [k1LoW/mo](https://github.com/k1LoW/mo)**
 
-[Ken'ichiro Oyama (k1LoW)](https://github.com/k1LoW) さんと mo のコントリビューターの皆さんに感謝します。mymo の描画・検索・ライブプレビューには mo を、アイコンには [mo のロゴ](LICENSE-mo) を使用しています。mymo は syumai が [MyGo](https://github.com/egoist/mygo) でデスクトップ向けにパッケージした非公式アプリです。
+Thank you to [Ken'ichiro Oyama (k1LoW)](https://github.com/k1LoW) and the mo contributors for the Markdown viewer, search, live preview and [original logo](LICENSE-mo). mymo is an unofficial desktop app maintained by syumai and built with [MyGo](https://github.com/egoist/mygo).
 
-[GitHub Releases を開く](https://github.com/syumai/mymo/releases) · [本家 mo を入手する](https://github.com/k1LoW/mo/releases)
+[Browse mymo releases](https://github.com/syumai/mymo/releases) · [Get the original mo](https://github.com/k1LoW/mo/releases)
 
-リリースは手動公開です。private リポジトリにアクセスできるアカウントでサインインしてください。
+Sign in with an account that has access to the private repository. Downloads appear when a maintainer publishes a release.
 
-| OS | Intel / AMD 64 ビット | ARM 64 ビット |
+| System | Intel or AMD 64-bit | ARM 64-bit |
 | --- | --- | --- |
 | macOS | amd64.dmg | arm64.dmg |
-| Windows | setup の amd64.exe | setup の arm64.exe |
-| Linux | amd64.deb / x86_64.rpm / amd64.tar.gz | arm64.deb / aarch64.rpm / arm64.tar.gz |
+| Windows | setup ending in amd64.exe | setup ending in arm64.exe |
+| Linux | amd64.deb or x86_64.rpm | arm64.deb or aarch64.rpm |
 
-- macOS では CPU 名が付いていない Universal DMG も両方の Mac に対応します。DMG を開き mymo.app をアプリケーションにコピーしてください。現在はアドホック署名で Apple の公証は取得していません。
-- Windows では WebView2 Runtime を使用します。現時点のインストーラーは未署名です。
-- Linux では GTK 3 と WebKitGTK 4.1 を使用します。パッケージ形式が合わない場合は tar.gz を展開し、同梱のファイルを一緒に配置してください。
+- **macOS** — The universal DMG has no CPU suffix and runs on both Intel and Apple silicon. Open the disk image and drag mymo.app to Applications. Current builds are signed ad hoc and have not been notarized by Apple.
+- **Windows** — Run the installer for your processor. The app uses the WebView2 Runtime. Current installers are unsigned.
+- **Linux** — Install the package for your distribution. A tar.gz archive is also available for each architecture. Keep the extracted files together. The app uses GTK 3 and WebKitGTK 4.1.
 
-配布ファイルの検証には同じリリースの SHA256SUMS を使用できます。アプリの Help メニューから mo のバージョンとライセンスを確認できます。
+Use SHA256SUMS from the same release to verify your download. Open the Help menu in mymo to find the bundled version of mo, the upstream repository and license notices.

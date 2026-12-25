@@ -30,6 +30,21 @@ for (const file of ["hooks/useSSE.ts", "components/RestartButton.tsx", "componen
   cpSync(join("upstream", file.split("/").pop()), target);
 }
 cpSync("resources/icon.png", join(frontend, "public/mymo.png"));
+// Share mo's list without letting a file added by another window steal
+// the current selection. Route key presses through mo's own history logic.
+const appPath = join(frontend, "src/App.tsx");
+let app = readFileSync(appPath, "utf8");
+for (const [marker, replacement] of [
+  ["setActiveFileId(matched[matched.length - 1].id);",
+   "setActiveFileId(current => current ?? matched[matched.length - 1].id);"],
+  ["  const handleFileOpened = useCallback(",
+   "  usePageKeys(activeGroupData, activeFileId, currentViewMode, handleFileSelect, !!searchQuery);\n\n  const handleFileOpened = useCallback("],
+]) {
+  if (app.split(marker).length !== 2) throw Error("Review mo navigation change: " + marker);
+  app = app.replace(marker, replacement);
+}
+writeFileSync(appPath, 'import { usePageKeys } from "./hooks/usePageKeys";\n' + app);
+cpSync("upstream/usePageKeys.ts", join(frontend, "src/hooks/usePageKeys.ts"));
 cpSync("upstream/Settings.tsx", join(frontend, "src/components/Settings.tsx"));
 cpSync("upstream/desktop.ts", join(frontend, "src/desktop.ts"));
 cpSync("upstream/desktop.css", join(frontend, "src/desktop.css"));

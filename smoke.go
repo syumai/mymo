@@ -52,6 +52,9 @@ func init() {
 	write(startup, "# Startup")
 	os.Args = []string{os.Args[0], startup}
 	mygo.App.OnWindowCreated(func(w *mygo.Window) {
+		if len(mygo.Windows()) > 1 {
+			return
+		}
 		go func() {
 			defer mygo.App.Quit()
 			defer os.RemoveAll(dir)
@@ -81,13 +84,41 @@ func init() {
 					log.Fatal(err)
 				}
 			}
+			arrow := func(key, heading string, handled bool) {
+				script := fmt.Sprintf(`return !document.body.dispatchEvent(new KeyboardEvent("keydown", {key:%q, bubbles:true, cancelable:true}))`, key)
+				if got, err := page.Eval(script); err != nil || got != handled {
+					log.Fatalf("%s handled=%v, expected %v: %v", key, got, handled, err)
+				}
+				wait(heading)
+			}
 			wait("Startup")
+			initialMode, err := page.Eval(`return document.querySelector('button[aria-label="Tree view"]').getAttribute("aria-pressed")`)
+			if err != nil {
+				log.Fatal(err)
+			}
 			click(`button[aria-label="Open Files…"]`)
 			wait("First")
 			waitFor("return document.querySelector('.markdown-body')?.lang", "ja")
 			if ok, err := page.Eval(`return !!document.querySelector('[title$="third.md"]')`); err != nil || ok != true {
 				log.Fatal("multiple selection failed: ", err)
 			}
+			// New windows share the whole list, but arrow navigation is local.
+			var other *viewer
+			mygo.RunOnMain(func() { other = app.duplicate(w) })
+			page = other.win.Page()
+			wait("First")
+			waitFor(`return String(document.querySelectorAll("aside nav a").length)`, "3")
+			if _, err := page.Eval(`document.querySelector('button[aria-label="Tree view"][aria-pressed="true"]')?.click()`); err != nil {
+				log.Fatal(err)
+			}
+			waitFor(`return document.querySelector('button[aria-label="Tree view"]').getAttribute("aria-pressed")`, "false")
+			arrow("ArrowRight", "Third", true)
+			arrow("ArrowRight", "Third", false)
+			arrow("ArrowLeft", "First", true)
+			arrow("ArrowLeft", "Startup", true)
+			arrow("ArrowLeft", "Startup", false)
+			page = w.Page()
+			wait("First")
 			if _, err := page.Eval(`const request = window.fetch.bind(window);
    window.fetch = async (...args) => {
      const res = await request(...args);
@@ -98,6 +129,25 @@ func init() {
 				log.Fatal(err)
 			}
 			wait("Second")
+			page = other.win.Page()
+			waitFor(`return document.querySelector('[title$="second.md"]') ? "added" : ""`, "added")
+			wait("Startup")
+			// Reorder from one window and close a file from the other.
+			page = w.Page()
+			if _, err := page.Eval(`const res = await fetch("/_/api/groups");
+				const [{files}] = await res.json();
+				const fileIds = files.reverse().map(file => file.id);
+				await fetch("/_/api/groups/default/reorder", {method:"PUT",body:JSON.stringify({fileIds})})`); err != nil {
+				log.Fatal(err)
+			}
+			page = other.win.Page()
+			waitFor(`return document.querySelector("aside nav a")?.title.endsWith("second.md") ? "reordered" : ""`, "reordered")
+			arrow("ArrowLeft", "First", true)
+			click(`button[aria-label="Close file"]`)
+			page = w.Page()
+			waitFor(`return String(document.querySelectorAll("aside nav a").length)`, "3")
+			wait("Second")
+			other.win.Close()
 			write(second, "# 自動更新")
 			wait("自動更新")
 			click(`button[aria-label="Open Folders…"]`)
@@ -105,7 +155,26 @@ func init() {
 			if ok, err := page.Eval(`return !!document.querySelector('[title$="child.MD"]')`); err != nil || ok != true {
 				log.Fatal("nested document missing: ", err)
 			}
+			if _, err := page.Eval(`document.querySelector('button[aria-label="Tree view"][aria-pressed="false"]')?.click()`); err != nil {
+				log.Fatal(err)
+			}
+			waitFor(`return document.querySelector('button[aria-label="Tree view"]').getAttribute("aria-pressed")`, "true")
+			click(`button[aria-label="Sidebar"]`)
+			arrow("ArrowLeft", "Nested", true)
+			click(`button[aria-label="Sidebar"]`)
+			waitFor(`return document.querySelector('aside nav a[aria-current="page"]')?.title.endsWith("child.MD") ? "nested" : ""`, "nested")
+			arrow("ArrowRight", "Folder", true)
+			if initialMode == "false" {
+				click(`button[aria-label="Tree view"]`)
+			}
+			click(`button[aria-label="Search"]`)
+			waitFor(`return document.activeElement?.tagName`, "INPUT")
+			if handled, err := page.Eval(`return !document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowLeft",bubbles:true,cancelable:true}))`); err != nil || handled != false {
+				log.Fatal("intercepted a search field arrow key: ", err)
+			}
+			click(`button[aria-label="Search"]`)
 			click("#mymo-preferences")
+			arrow("ArrowLeft", "Folder", false)
 			waitFor("return document.querySelector('#mymo-settings-title')?.textContent", "Settings")
 			waitFor("return document.querySelectorAll('#mymo-settings select')[2]?.options.length > 1 ? 'ready' : ''", "ready")
 			if _, err := page.Eval(`document.querySelector('#mymo-settings').close();

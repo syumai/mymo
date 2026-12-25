@@ -25,7 +25,9 @@ mymo adds native windows, file dialogs, file associations and desktop installers
 
 Open **View → Settings…** (⌘, or Ctrl+,) or use the sliders in the lower right. The interface follows the system language, with English and Japanese available. Choose separate installed fonts for text and code. Automatic mode uses Japanese fallback fonts for Japanese text. Choose **mo default** for mo’s original font stack. The **A** button still controls text size.
 
-Use the sidebar to switch files. To compare two documents, choose **Open in new window** from a file’s menu, or ⌘-click / Ctrl-click a Markdown link. **File → New Window** (⌘N or Ctrl+N) starts an empty window. Each window has its own document list and navigation. Use your desktop’s window tiling to read side by side.
+Use **←** and **→** to read the previous or next document in sidebar order. Folded folders are skipped in the visible tree. The keys stop at the first and last documents and leave search fields and dialogs alone.
+
+**File → New Window** (⌘N or Ctrl+N) opens another view of the current document. To compare two documents, choose **Open in new window** from a file’s menu or ⌘-click / Ctrl-click a Markdown link. All windows in the same app session share the file list, including additions, removals and reordering. Each window keeps its own selection, history and scroll position. Closing a window leaves the list intact.
 
 The app includes mo and its frontend. You do not need to install mo, Go or Node.js. MyGo routes requests to mo inside the app without opening a TCP port. As in mo, documents can load remote images and link to local files. Open documents you trust.
 
@@ -40,7 +42,7 @@ make test
 make smoke
 ```
 
-The smoke test opens a real WebView, follows a relative Markdown link and checks that the page updates after a file changes. Linux needs GTK 3 and WebKitGTK 4.1. On Windows without make, run `node scripts/prepare.mjs` followed by `go run .`.
+The smoke test opens two real WebViews and checks the shared file list, independent navigation, arrow keys, relative links, live preview and language switching. Linux needs GTK 3 and WebKitGTK 4.1. On Windows without make, run `node scripts/prepare.mjs` followed by `go run .`.
 
 ## Keeping up with mo
 

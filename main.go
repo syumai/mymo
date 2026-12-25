@@ -14,11 +14,12 @@ import (
 	"github.com/syumai/mymo/locales"
 )
 
+var app desktop
 var openDialog = mygo.Dialog.Open
 var extensions = []string{"md", "markdown", "mdown", "mkd", "mkdn", "mdx"}
 
 func main() {
-	if err := run(); err != nil {
+	if err := app.run(); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -54,8 +55,8 @@ func (v *viewer) bind(app *desktop) {
 	p.SetWindowOpenHandler(func(r mygo.WindowOpenRequest) *mygo.WindowOptions {
 		if r.UserInitiated {
 			if internalPage(r.URL) {
-				if seed, ok := v.windowSeed(r.URL); ok {
-					go mygo.RunOnMain(func() { app.newWindow(r.URL, seed) })
+				if v.canOpenWindow(r.URL) {
+					go mygo.RunOnMain(func() { app.newWindow(r.URL) })
 				}
 			} else {
 				external(r.URL)

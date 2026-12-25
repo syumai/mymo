@@ -17,22 +17,21 @@ import (
 	"github.com/syumai/mymo/locales"
 )
 
-// Each window has its own mo server state. Following a link, opening a
-// folder or closing a document must not change another window's selection.
+// One file list and watcher per application. Each WebView keeps its own
+// selection, scroll position and navigation history.
 type desktop struct {
 	ctx     context.Context
+	state   *mo.State
 	viewers sync.Map // *mygo.Window -> *viewer, also read by protocol requests
 }
 
-func run() error {
+func (app *desktop) run() error {
 	ctx, cancel := donegroup.WithCancel(context.Background())
-	app := &desktop{ctx: ctx}
+	app.ctx = ctx
+	app.state = mo.NewState(ctx)
 	defer func() {
 		cancel()
-		app.viewers.Range(func(_, value any) bool {
-			value.(*viewer).state.CloseAllSubscribers()
-			return true
-		})
+		app.state.CloseAllSubscribers()
 		if err := donegroup.WaitWithTimeout(ctx, 3*time.Second); err != nil {
 			log.Print(err)
 		}
@@ -52,7 +51,7 @@ func run() error {
 	})
 	mygo.App.WhenReady(func() {
 		app.menu()
-		v := app.newWindow("/", "")
+		v := app.newWindow("/")
 		v.open(pending)
 		pending = nil
 		mygo.App.OnLocaleChanged(func(string) {
@@ -96,7 +95,7 @@ func (app *desktop) menu() {
 	mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
 		{Role: mygo.RoleAppMenu},
 		{Label: locales.File(), Submenu: []*mygo.MenuItem{
-			{Label: locales.NewWindow(), Accelerator: "CmdOrCtrl+N", Click: func(*mygo.MenuItem, *mygo.Window) { app.newWindow("/", "") }},
+			{Label: locales.NewWindow(), Accelerator: "CmdOrCtrl+N", Click: func(_ *mygo.MenuItem, w *mygo.Window) { app.duplicate(w) }},
 			{Label: locales.OpenFiles(), Accelerator: "CmdOrCtrl+O", Click: pick(false)},
 			{Label: locales.OpenFolders(), Accelerator: "CmdOrCtrl+Shift+O", Click: pick(true)},
 			mygo.Separator(), {Role: mygo.RoleClose},
@@ -116,15 +115,18 @@ func (app *desktop) menu() {
 	}))
 }
 
-func (app *desktop) newWindow(raw, seed string) *viewer {
-	ctx, cancel := context.WithCancel(app.ctx)
-	v := &viewer{ctx: ctx, state: mo.NewState(ctx)}
-	if seed != "" {
-		if _, err := add(v.state, seed); err != nil {
-			log.Print(err)
-			raw = "/"
+func (app *desktop) duplicate(w *mygo.Window) *viewer {
+	if v := app.active(w); v != nil {
+		if raw := v.win.Page().URL(); v.canOpenWindow(raw) {
+			return app.newWindow(raw)
 		}
 	}
+	return app.newWindow("/")
+}
+
+func (app *desktop) newWindow(raw string) *viewer {
+	ctx, cancel := context.WithCancel(app.ctx)
+	v := &viewer{ctx: ctx, state: app.state}
 	opts := mygo.WindowOptions{Title: "mymo", Width: 1100, Height: 780, Page: mygo.PageOptions{Untrusted: true}}
 	if len(mygo.Windows()) == 0 {
 		opts.StateKey = "viewer"
@@ -141,7 +143,6 @@ func (app *desktop) newWindow(raw, seed string) *viewer {
 	v.win.OnClosed(func() {
 		app.viewers.Delete(v.win)
 		cancel()
-		v.state.CloseAllSubscribers()
 	})
 	v.bind(app)
 	if err := v.win.Page().LoadURL(raw); err != nil {
@@ -150,12 +151,11 @@ func (app *desktop) newWindow(raw, seed string) *viewer {
 	return v
 }
 
-// Carry only a file already registered by mo. For relative Markdown links
-// mo resolves the "open" argument against that file in the new window.
-func (v *viewer) windowSeed(raw string) (string, bool) {
+// Direct and relative links must refer to a file already registered by mo.
+func (v *viewer) canOpenWindow(raw string) bool {
 	u, err := url.Parse(raw)
 	if err != nil || !internalPage(raw) {
-		return "", false
+		return false
 	}
 	q := u.Query()
 	id := q.Get("file")
@@ -163,20 +163,17 @@ func (v *viewer) windowSeed(raw string) (string, bool) {
 		id = q.Get("from")
 	}
 	if q.Get("open") != "" && q.Get("file") != "" {
-		return "", false
+		return false
 	}
 	if id == "" {
-		return "", u.Path == "/" && u.RawQuery == ""
+		return u.Path == "/" && u.RawQuery == ""
 	}
 	group := strings.Trim(u.Path, "/")
 	if group == "" {
 		group = mo.DefaultGroup
 	}
 	f := v.state.FindFile(id, group)
-	if f == nil || f.Path == "" {
-		return "", false
-	}
-	return f.Path, true
+	return f != nil && f.Path != ""
 }
 
 func preferences(routes *http.ServeMux) {

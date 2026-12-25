@@ -10,7 +10,7 @@ import (
 	"github.com/syumai/mymo/locales"
 )
 
-func TestWindowSeed(t *testing.T) {
+func TestWindowTargets(t *testing.T) {
 	v := viewer{state: newState(t)}
 	source := filepath.Join(t.TempDir(), "source.md")
 	if err := os.WriteFile(source, []byte("# Source"), 0600); err != nil {
@@ -21,12 +21,12 @@ func TestWindowSeed(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, raw := range []string{"mygo://localhost/?file=" + id, "mygo://localhost/?from=" + id + "&open=next.md"} {
-		if seed, ok := v.windowSeed(raw); !ok || seed != source {
-			t.Errorf("%s: %q, %v", raw, seed, ok)
+		if !v.canOpenWindow(raw) {
+			t.Errorf("rejected %s", raw)
 		}
 	}
 	for _, raw := range []string{"https://example.com/?file=" + id, "mygo://localhost/?file=/tmp/path.md", "mygo://localhost/?from=unknown&open=next.md", "mygo://localhost/?file=" + id + "&open=next.md", "mygo://localhost/mymo/fonts"} {
-		if _, ok := v.windowSeed(raw); ok {
+		if v.canOpenWindow(raw) {
 			t.Errorf("accepted %s", raw)
 		}
 	}

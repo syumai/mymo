@@ -1,0 +1,36 @@
+{
+  "name": "mymo",
+  "identifier": "app.syumai.mymo",
+  "version": "0.1.0",
+  "license": "MIT",
+  "copyright": "Copyright © 2026 syumai",
+  "resources": [
+    "LICENSE",
+    "LICENSE-mo",
+    ".build/notices"
+  ],
+  "fileAssociations": [
+    {
+      "ext": [
+        "md",
+        "markdown",
+        "mdown",
+        "mkd",
+        "mkdn",
+        "mdx"
+      ],
+      "name": "Markdown Document",
+      "role": "Viewer",
+      "mimeType": "text/markdown"
+    }
+  ],
+  "linux": {
+    "maintainer": "syumai",
+    "comment": "Local Markdown viewer",
+    "command": "mymo",
+    "formats": [
+      "deb",
+      "rpm"
+    ]
+  }
+}

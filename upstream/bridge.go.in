@@ -1,0 +1,9 @@
+// Staged inside mo so the desktop app can use its internal server.
+package desktop
+
+import "github.com/k1LoW/mo/internal/server"
+
+type State = server.State
+const DefaultGroup = server.DefaultGroup
+var NewState = server.NewState
+var NewHandler = server.NewHandler

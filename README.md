@@ -14,7 +14,10 @@ mymo adds native windows, file dialogs, file associations and desktop installers
 
 ## Read a document
 
-- Drop Markdown files onto the window or press **⌘O** on macOS or **Ctrl+O** on Windows and Linux. You can select several files at once.
+- Drop any combination of Markdown files and folders anywhere in the window. Switch between documents in mo’s sidebar.
+- Choose **Open Files…** (⌘O or Ctrl+O) or **Open Folders…** (⇧⌘O or Ctrl+Shift+O). Both pickers support multiple selections.
+- Folders include nested Markdown files. A top-level `README.md` opens first when available. mymo applies mo’s Git ignore rules and skips `.git`, `node_modules` and symbolic links during scans.
+- Reopen a folder to pick up newly created files. Documents that are already open stay in the sidebar without duplicates.
 - Save changes in your editor to update the preview. Closing a document in mymo leaves the file on disk.
 - Open **Help** to see the bundled mo version, visit the upstream project or read the licenses.
 

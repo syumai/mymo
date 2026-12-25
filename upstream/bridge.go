@@ -3,6 +3,9 @@
 package desktop
 
 import (
+	"io/fs"
+
+	"github.com/k1LoW/mo/internal/gitignore"
 	"github.com/k1LoW/mo/internal/server"
 )
 
@@ -12,3 +15,8 @@ const DefaultGroup = server.DefaultGroup
 
 var NewState = server.NewState
 var NewHandler = server.NewHandler
+
+// FolderFS uses the same Git ignore rules as mo's directory expansion.
+func FolderFS(dir string) fs.FS {
+	return gitignore.NewChecker(dir).DirFS(dir)
+}

@@ -23,7 +23,7 @@ for (const path of readdirSync(dest, { recursive: true, withFileTypes: true })) 
 // A build-only override keeps the real mo dependency visible to Dependabot.
 writeFileSync("go.work", `go ${mod.Go}\n\nuse .\n\nreplace ${mo.Path} => ./${dest}\n`);
 cpSync(join(frontend, "src/hooks/useSSE.ts"), join(frontend, "src/hooks/useMoSSE.ts"));
-for (const file of ["hooks/useSSE.ts", "components/RestartButton.tsx", "components/EmptyGroupMessage.tsx", "hooks/useFileDrop.ts"]) {
+for (const file of ["hooks/useSSE.ts", "components/RestartButton.tsx", "components/EmptyGroupMessage.tsx", "hooks/useFileDrop.ts", "components/DropOverlay.tsx"]) {
   const target = join(frontend, "src", file);
   if (!existsSync(target)) throw Error("mo integration changed at " + file);
   cpSync(join("upstream", file.split("/").pop()), target);

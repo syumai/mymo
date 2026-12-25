@@ -7,11 +7,12 @@
 
 ## Find your place
 
-Open several files at once and switch between them in the sidebar. In longer documents, use the table of contents to jump to a heading.
+Drop files or folders into the window and switch between them in the sidebar. In longer documents, use the table of contents to jump to a heading.
 
 | Action | macOS | Windows and Linux |
 | --- | --- | --- |
 | Open files | ⌘O | Ctrl+O |
+| Open folders | ⇧⌘O | Ctrl+Shift+O |
 | Reload | ⌘R | Ctrl+R |
 
 ## Learn more

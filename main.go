@@ -2,14 +2,10 @@ package main
 
 import (
 	"context"
-	"errors"
 	"log"
 	"net/http"
 	"net/url"
-	"os"
-	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"time"
 
@@ -18,6 +14,7 @@ import (
 	mo "github.com/k1LoW/mo/desktop"
 )
 
+var openDialog = mygo.Dialog.Open
 var extensions = []string{"md", "markdown", "mdown", "mkd", "mkdn", "mdx"}
 
 func main() {
@@ -36,8 +33,11 @@ func run() error {
 			log.Print(err)
 		}
 	}()
-	app := &viewer{state: state}
-	if err := mygo.Protocol.Handle("mygo", handler(state, app.pick)); err != nil {
+	app := &viewer{ctx: ctx, state: state}
+	pick := func(folder bool) {
+		go mygo.RunOnMain(func() { app.pick(folder) })
+	}
+	if err := mygo.Protocol.Handle("mygo", handler(state, pick)); err != nil {
 		return err
 	}
 	mygo.App.SetName("mymo")
@@ -48,6 +48,8 @@ func run() error {
 }
 
 type viewer struct {
+	ctx     context.Context
+	opening bool
 	state   *mo.State
 	win     *mygo.Window
 	pending []string
@@ -57,7 +59,8 @@ func (v *viewer) ready() {
 	mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
 		{Role: mygo.RoleAppMenu},
 		{Label: "File", Submenu: []*mygo.MenuItem{
-			{Label: "Open…", Accelerator: "CmdOrCtrl+O", Click: func(*mygo.MenuItem, *mygo.Window) { v.pick() }},
+			{Label: "Open Files…", Accelerator: "CmdOrCtrl+O", Click: func(*mygo.MenuItem, *mygo.Window) { v.pick(false) }},
+			{Label: "Open Folders…", Accelerator: "CmdOrCtrl+Shift+O", Click: func(*mygo.MenuItem, *mygo.Window) { v.pick(true) }},
 			mygo.Separator(), {Role: mygo.RoleClose},
 		}},
 		{Role: mygo.RoleEditMenu},
@@ -100,8 +103,7 @@ func (v *viewer) ready() {
 		}
 		return nil
 	})
-	v.open(v.pending)
-	v.pending = nil
+	v.open(nil)
 }
 
 func internalPage(raw string) bool {
@@ -115,66 +117,68 @@ func external(raw string) {
 	}
 }
 
-func (v *viewer) pick() {
-	paths, err := mygo.Dialog.Open(mygo.OpenDialogOptions{
-		Parent: v.win, Title: "Open Markdown", Multiple: true,
-		Filters: []mygo.FileFilter{{Name: "Markdown", Extensions: extensions}},
-	})
+func pickerOptions(win *mygo.Window, folder bool) mygo.OpenDialogOptions {
+	opts := mygo.OpenDialogOptions{Parent: win, Directory: folder, Multiple: true}
+	if folder {
+		opts.Title = "Open Folders"
+		opts.Message = "Open Markdown files in the selected folders and their subfolders."
+	} else {
+		opts.Title = "Open Markdown Files"
+		opts.Message = "Select one or more Markdown files."
+		opts.Filters = []mygo.FileFilter{{Name: "Markdown", Extensions: extensions}}
+	}
+	return opts
+}
+
+func (v *viewer) pick(folder bool) {
+	paths, err := openDialog(pickerOptions(v.win, folder))
 	if err != nil {
-		mygo.Dialog.Error("Could not open file", err.Error())
+		mygo.Dialog.Error("Could not open selection", err.Error())
 		return
 	}
 	v.open(paths)
 }
 
+// Queue native events on the UI thread and scan one selection at a time
+// in the background. Open events can arrive before the window is ready.
 func (v *viewer) open(paths []string) {
-	if v.win == nil {
-		v.pending = append(v.pending, paths...)
+	v.pending = append(v.pending, paths...)
+	if v.win == nil || v.opening || len(v.pending) == 0 {
 		return
 	}
-	var id string
-	for _, path := range paths {
-		next, err := add(v.state, path)
-		if err != nil {
-			mygo.Dialog.Error("Could not open "+filepath.Base(path), err.Error())
-			continue
-		}
-		id = next
-	}
-	if id != "" {
-		if err := v.win.Page().LoadURL("/?file=" + url.QueryEscape(id)); err != nil {
-			log.Print(err)
-		}
-		if v.win.IsMinimized() {
-			v.win.Restore()
-		}
-		v.win.Show()
-		v.win.Focus()
-	}
+	batch := v.pending
+	v.pending = nil
+	v.opening = true
+	donegroup.Go(v.ctx, func() error {
+		id, err := openPaths(v.ctx, v.state, batch)
+		mygo.RunOnMain(func() {
+			if id != "" {
+				v.show(id)
+			}
+			if err != nil {
+				mygo.Dialog.Error("Could not open all items", err.Error())
+			}
+			v.opening = false
+			v.open(nil)
+		})
+		return nil
+	})
 }
 
-func add(state *mo.State, path string) (string, error) {
-	if !slices.Contains(extensions, strings.TrimPrefix(strings.ToLower(filepath.Ext(path)), ".")) {
-		return "", errors.New("Choose a Markdown file.")
+func (v *viewer) show(id string) {
+	if err := v.win.Page().LoadURL("/?file=" + url.QueryEscape(id)); err != nil {
+		log.Print(err)
 	}
-	abs, err := filepath.Abs(path)
-	if err != nil {
-		return "", err
+	if v.win.IsMinimized() {
+		v.win.Restore()
 	}
-	// mo supports watching files before they exist. A desktop open should fail immediately.
-	if _, err := os.Stat(abs); err != nil {
-		return "", err
-	}
-	f, err := state.AddFile(abs, mo.DefaultGroup)
-	if err != nil {
-		return "", err
-	}
-	return f.ID, nil
+	v.win.Show()
+	v.win.Focus()
 }
 
 // Only expose the API used by the viewer. File registration goes through
 // native open events or mo's relative link handler.
-func handler(state *mo.State, pick func()) http.Handler {
+func handler(state *mo.State, pick func(bool)) http.Handler {
 	h := mo.NewHandler(state)
 	routes := http.NewServeMux()
 	for _, pattern := range []string{
@@ -186,7 +190,11 @@ func handler(state *mo.State, pick func()) http.Handler {
 	}
 	routes.HandleFunc("POST /mymo/open", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
-		go mygo.RunOnMain(pick)
+		pick(false)
+	})
+	routes.HandleFunc("POST /mymo/open-folder", func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusNoContent)
+		pick(true)
 	})
 	protected := http.NewCrossOriginProtection().Handler(routes)
 	if runtime.GOOS == "windows" {

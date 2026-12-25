@@ -36,11 +36,11 @@ func TestOpen(t *testing.T) {
 	if err := os.WriteFile(path, []byte("# Hello"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	id, err := add(state, path)
+	id, err := openPaths(t.Context(), state, []string{path})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if again, err := add(state, path); err != nil || again != id || len(state.Groups()[0].Files) != 1 {
+	if again, err := openPaths(t.Context(), state, []string{path}); err != nil || again != id || len(state.Groups()[0].Files) != 1 {
 		t.Fatalf("reopen got %q, %v", again, err)
 	}
 	for _, bad := range []string{"missing.md", "script.js", "binary.md"} {
@@ -54,11 +54,11 @@ func TestOpen(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if _, err := add(state, path); err == nil {
+		if _, err := openPaths(t.Context(), state, []string{path}); err == nil {
 			t.Errorf("accepted %s", bad)
 		}
 	}
-	serve := handler(state, func() { t.Error("unexpected dialog") })
+	serve := handler(state, func(bool) { t.Error("unexpected dialog") })
 	for route, want := range map[string]string{
 		"/":             "<html",
 		"/_/api/groups": id,
@@ -73,10 +73,10 @@ func TestOpen(t *testing.T) {
 }
 
 func TestBlockedActions(t *testing.T) {
-	serve := handler(newState(t), func() { t.Error("unexpected dialog") })
-	for _, route := range []string{"/_/api/restart", "/_/api/shutdown", "/_/api/patterns", "/_/api/groups/default/files", "/_/api/groups/default/files/upload", "/mymo/open"} {
+	serve := handler(newState(t), func(bool) { t.Error("unexpected dialog") })
+	for _, route := range []string{"/_/api/restart", "/_/api/shutdown", "/_/api/patterns", "/_/api/groups/default/files", "/_/api/groups/default/files/upload", "/mymo/open", "/mymo/open-folder"} {
 		req := httptest.NewRequest("POST", route, nil)
-		if route == "/mymo/open" {
+		if strings.HasPrefix(route, "/mymo/") {
 			req.Header.Set("Origin", "https://example.org")
 		}
 		res := httptest.NewRecorder()
@@ -132,11 +132,11 @@ func TestWebView2OpenAndRefresh(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	id, err := add(state, first)
+	id, err := openPaths(t.Context(), state, []string{first})
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := webView2(handler(state, func() { t.Error("unexpected dialog") }))
+	h := webView2(handler(state, func(bool) { t.Error("unexpected dialog") }))
 	for _, test := range []struct {
 		origin string
 		code   int

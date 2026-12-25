@@ -48,6 +48,12 @@ The [Test workflow](.github/workflows/ci.yml) runs unit tests, Go vet and a real
 
 Releases are manual. After reviewing the changes, a maintainer pushes a `vX.Y.Z` tag. The [Release workflow](.github/workflows/release.yml) tests and packages that tag, then uses GoReleaser to create a **draft** on GitHub. Review the assets and signing status before publishing. Regular merges and dependency updates do not trigger a release. To create the draft locally, run `make release` at the tag with GoReleaser v2 and GITHUB_TOKEN available. Use only one release path per tag.
 
+## GitHub Pages
+
+The [Pages workflow](.github/workflows/pages.yml) runs only when started manually. It requires an existing published release tag such as `v1.2.3` and a repository configured for Pages with GitHub Actions as its source. It does not enable Pages. No push, merge or release deploys the site automatically.
+
+The page would be public. It links to GitHub Releases, where downloads retain the repository’s access controls. The Pages artifact contains only HTML, the icon, the screenshot and two license notices.
+
 ## Credits and licenses
 
 mymo is [MIT licensed](LICENSE). The icon preserves the original shape and color of [mo's logo](https://github.com/k1LoW/mo/blob/main/images/logo.svg) and adds a desktop background. The [mo code and logo](LICENSE-mo) are MIT licensed. Each package includes notices for mo, MyGo and other dependencies.

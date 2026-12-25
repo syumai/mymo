@@ -65,6 +65,7 @@ func (v *viewer) ready() {
 			mygo.Separator(), {Role: mygo.RoleToggleFullScreen},
 		}},
 		{Role: mygo.RoleWindowMenu},
+		v.helpMenu(),
 	}))
 	v.win = mygo.NewWindow(mygo.WindowOptions{
 		Title: "mymo", URL: "/", Width: 1100, Height: 780, StateKey: "viewer",

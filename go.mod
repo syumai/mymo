@@ -6,6 +6,7 @@ require (
 	github.com/egoist/mygo v0.11.1
 	github.com/k1LoW/donegroup v1.10.4
 	github.com/k1LoW/mo v1.8.2
+	github.com/k1LoW/mo/desktop v0.0.0
 )
 
 require (
@@ -23,4 +24,4 @@ require (
 	gopkg.in/warnings.v0 v0.1.2 // indirect
 )
 
-replace github.com/k1LoW/mo => ./.build/mo
+replace github.com/k1LoW/mo/desktop => ./upstream

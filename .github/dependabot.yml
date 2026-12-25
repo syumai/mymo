@@ -1,0 +1,26 @@
+version: 2
+updates:
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: daily
+      time: "08:00"
+      timezone: Asia/Tokyo
+    ignore:
+      - dependency-name: github.com/k1LoW/mo/desktop
+    groups:
+      go-libraries:
+        patterns: ["*"]
+        exclude-patterns: ["github.com/k1LoW/mo"]
+        update-types: ["minor", "patch"]
+    cooldown:
+      default-days: 7
+      exclude: ["github.com/k1LoW/mo"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

@@ -26,6 +26,8 @@ github.com/jbenet/go-context v0.0.0-20150711004518-d14ea06fba99 h1:BQSFePA1RWJOl
 github.com/jbenet/go-context v0.0.0-20150711004518-d14ea06fba99/go.mod h1:1lJo3i6rXxKeerYnT8Nvf0QmHCRC1n8sfWVwXF2Frvo=
 github.com/k1LoW/donegroup v1.10.4 h1:dyutPO6003B+8TCd155jPEpy7MttmoRFxJPPZoq6pjo=
 github.com/k1LoW/donegroup v1.10.4/go.mod h1:I/s+pK8/noQoE7lY3ecYwhXOBvcKGYOBeKtSBlM6IXk=
+github.com/k1LoW/mo v1.8.2 h1:bL0CkbbicnIbwXTd+Ja9YZ8l0YxN2m2fn8zDvx21BS0=
+github.com/k1LoW/mo v1.8.2/go.mod h1:Hu5gydjeI8r3ZC3cx8Ec90uZuWfah3GyrQ12aRTWV1I=
 github.com/kr/pretty v0.3.1 h1:flRD4NNwYAUpkphVc1HcthR4KEIFJ65n8Mw5qdRn3LE=
 github.com/kr/pretty v0.3.1/go.mod h1:hoEshYVHaxMs3cyo3Yncou5ZscifuDolrwPKZanG3xk=
 github.com/kr/text v0.2.0 h1:5Nx0Ya0ZqY2ygV366QzturHI13Jq95ApcVaJBhpS+AY=

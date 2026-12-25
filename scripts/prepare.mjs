@@ -5,7 +5,10 @@ import { join } from "node:path";
 const go = (...args) => execFileSync("go", args, { encoding: "utf8" }).trim();
 const mod = JSON.parse(go("mod", "edit", "-json"));
 const mo = mod.Require.find(m => m.Path === "github.com/k1LoW/mo");
-const source = JSON.parse(go("mod", "download", "-json", mo.Path + "@" + mo.Version));
+const source = JSON.parse(execFileSync("go", ["mod", "download", "-json", mo.Path], {
+  env: { ...process.env, GOWORK: "off" }, encoding: "utf8",
+}));
+if (source.Version !== mo.Version) throw Error("Unexpected mo version");
 const dest = ".build/mo";
 const frontend = join(dest, "internal/frontend");
 
@@ -17,8 +20,8 @@ for (const path of readdirSync(dest, { recursive: true, withFileTypes: true })) 
   chmodSync(join(path.parentPath, path.name), path.isDirectory() ? 0o755 : 0o644);
 }
 
-mkdirSync(join(dest, "desktop"));
-cpSync("upstream/bridge.go.in", join(dest, "desktop/bridge.go"));
+// A build-only override keeps the real mo dependency visible to Dependabot.
+writeFileSync("go.work", `go ${mod.Go}\n\nuse .\n\nreplace ${mo.Path} => ./${dest}\n`);
 for (const file of ["components/RestartButton.tsx", "components/EmptyGroupMessage.tsx", "hooks/useFileDrop.ts"]) {
   const target = join(frontend, "src", file);
   if (!existsSync(target)) throw Error("mo integration changed at " + file);
@@ -26,20 +29,30 @@ for (const file of ["components/RestartButton.tsx", "components/EmptyGroupMessag
 }
 cpSync("resources/icon.png", join(frontend, "public/mymo.png"));
 
-const run = args => execFileSync("pnpm", args, { cwd: frontend, stdio: "inherit" });
+const run = args => execFileSync("pnpm", args, { cwd: frontend, stdio: "inherit", shell: process.platform === "win32" });
 run(["install", "--frozen-lockfile"]);
 run(["run", "build"]);
 
 const notices = ".build/notices";
 mkdirSync(notices, { recursive: true });
+cpSync("LICENSE", join(notices, "mymo.txt"));
+cpSync(join(dest, "LICENSE"), join(notices, "mo.txt"));
+writeFileSync(join(notices, "README.txt"), `mymo is powered by k1LoW/mo ${mo.Version}.
+Markdown rendering, search, live preview and logo by Ken'ichiro Oyama (k1LoW) and the mo project.
+https://github.com/k1LoW/mo
+See mo.txt for mo's MIT license.
+
+Desktop integration by syumai using MyGo (https://github.com/egoist/mygo).
+See mymo.txt, go.txt and frontend.txt for licenses and credits.
+`);
 cpSync(join(frontend, "CREDITS_FRONTEND"), join(notices, "frontend.txt"));
 const root = go("env", "GOROOT");
 const license = [join(root, "LICENSE"), join(root, "..", "LICENSE")].find(existsSync);
 let text = "Go\n" + readFileSync(license, "utf8");
 const modules = go("list", "-deps", "-f", "{{with .Module}}{{.Path}}\t{{.Version}}\t{{.Dir}}{{end}}", ".");
-for (const entry of [...new Set(modules.split("\n"))].sort()) {
+for (const entry of [...new Set(modules.split(/\r?\n/))].sort()) {
   const [name, version, dir] = entry.split("\t");
-  if (!name || name === mod.Module.Path) continue;
+  if (!name || name === mod.Module.Path || name === "github.com/k1LoW/mo/desktop") continue;
   text += "\n\n" + name + " " + version + "\n" + readFileSync(join(dir, "LICENSE"), "utf8");
 }
 writeFileSync(join(notices, "go.txt"), text);

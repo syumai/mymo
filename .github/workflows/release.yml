@@ -35,6 +35,7 @@ jobs:
           path: |
             dist/assets/
             dist/index.html
+            dist/mac.html
             dist/icon.png
             dist/preview.png
             dist/LICENSE*

@@ -15,7 +15,7 @@ header b{font-size:15px}p{color:#405963;margin:0 0 18px}header img{width:100%;bo
 section{border-block:1px solid #cdd9de;padding:26px 0}h2{margin:0;font-size:23px}h3{font-size:17px;margin:0}
 .row{display:grid;align-items:center;grid-template-columns:1fr 3fr;gap:14px;padding:16px 0;border-bottom:1px solid #dde5e8}
 .downloads{display:flex;gap:8px;flex-wrap:wrap}.downloads a{display:inline-block;background:#274653;color:white;text-decoration:none;border-radius:7px;font-size:14px;font-weight:600;padding:7px 15px}.downloads a:hover{background:#406471}
-small{display:block;margin-top:18px;color:#405963}footer{justify-content:flex-start}
+.guide{margin-top:8px;font-size:14px}footer{justify-content:flex-start}
 @media(max-width:760px){header{display:block;padding:32px 0}.row{display:block}h3{margin-bottom:10px}header img{margin-top:12px}}
 </style>
 <main>
@@ -29,10 +29,10 @@ small{display:block;margin-top:18px;color:#405963}footer{justify-content:flex-st
 </div>
 <img src="preview.png" alt="A local Markdown file rendered by mo in the mymo desktop app">
 </header>
-<section><h2>Download mymo {{version}}</h2>
+<section id="downloads"><h2>Download mymo {{version}}</h2>
 {{downloads}}
 <h2 style="margin-top:24px">Install and update</h2>
-<p><strong>macOS</strong> — Open the DMG and drag mymo into Applications. Universal works on Intel and Apple silicon. The app is signed ad hoc and has no Apple notarization. macOS may block the first launch. Review <a href="https://support.apple.com/en-us/102445">Apple’s safety guidance</a> before opening it.</p>
+<p><strong>macOS</strong> — Open the DMG and drag mymo into Applications. Universal works on Intel and Apple silicon. The app is signed ad hoc and has no Apple notarization. If Apple can’t verify mymo, click <strong>Done</strong> to keep the app and follow the <a href="mac.html">Mac installation guide</a>.</p>
 <p><strong>Windows</strong> — Run the installer for your processor. The app requires WebView2. Both the app and installer are unsigned, so SmartScreen may warn you or block installation.</p>
 <p><strong>Linux</strong> — Install the DEB or RPM with your package manager, or extract the entire tar.gz into its own writable directory and run <code>./mymo</code>. Requires GTK 3 and WebKitGTK 4.1.</p>
 <p><strong>Updates</strong> — Choose manual checks, notifications or automatic installation in Settings. mymo verifies the signature of each in-app update. For DEB and RPM installs, download the next package here and use your package manager.</p>

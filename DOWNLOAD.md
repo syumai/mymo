@@ -6,6 +6,8 @@ Thank you to [k1LoW](https://github.com/k1LoW) and the mo contributors for the M
 
 [Browse mymo releases](https://github.com/syumai/mymo/releases) · [Get the original mo](https://github.com/k1LoW/mo/releases)
 
+**[Install on Mac](https://syumai.github.io/mymo/mac.html)** · [Mac 版インストールガイド（日本語）](https://syumai.github.io/mymo/mac.html#ja)
+
 Use the [download page](https://syumai.github.io/mymo/) to choose the right installer. The extra archives and JSON files on GitHub support in-app updates.
 
 | System | Intel or AMD 64-bit | ARM 64-bit |
@@ -14,7 +16,7 @@ Use the [download page](https://syumai.github.io/mymo/) to choose the right inst
 | Windows | setup ending in amd64.exe | setup ending in arm64.exe |
 | Linux | amd64.deb or x86_64.rpm | arm64.deb or aarch64.rpm |
 
-- **macOS** — The universal DMG has no CPU suffix and runs on both Intel and Apple silicon. Open the disk image and drag mymo.app to Applications. Builds are signed ad hoc and have not been notarized by Apple. If macOS blocks the first launch, check the source and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only if you trust this copy, use **System Settings → Privacy & Security → Open Anyway**. Managed Macs may restrict this option.
+- **macOS** — The universal DMG has no CPU suffix and runs on both Intel and Apple silicon. Open the disk image and drag mymo.app to Applications. Builds are signed ad hoc and have not been notarized by Apple. If Apple can’t verify mymo, click **Done** to keep the app. The [Mac installation guide](https://syumai.github.io/mymo/mac.html) explains how to review the warning and where to find **Open Anyway**. If macOS reports damage or malware, leave the app closed and check [Apple’s guidance](https://support.apple.com/en-us/102445).
 - **Windows** — Run the installer for your processor. The app uses the WebView2 Runtime. Both the installer and app are unsigned. Windows may show an unknown publisher warning or block installation. Review the source before proceeding and respect your device policy.
 - **Linux** — Install the package for your distribution. A tar.gz archive is also available for each architecture. Extract the archive to its own writable directory and run `./mymo` there. Keep the extracted files together. The app uses GTK 3 and WebKitGTK 4.1.
 

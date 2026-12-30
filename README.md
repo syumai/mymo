@@ -8,7 +8,7 @@
 
 mymo adds native windows, file dialogs, file associations and desktop installers using [MyGo](https://github.com/egoist/mygo). It is maintained independently by [syumai](https://github.com/syumai). For the original browser and command-line experience, [get mo directly](https://github.com/k1LoW/mo#readme).
 
-[Download mymo](https://syumai.github.io/mymo/) · [Installation and updates](DOWNLOAD.md) · [GitHub Releases](https://github.com/syumai/mymo/releases) · [Upstream mo](https://github.com/k1LoW/mo)
+[Download mymo](https://syumai.github.io/mymo/) · [Mac installation guide](https://syumai.github.io/mymo/mac.html) · [Installation and updates](DOWNLOAD.md) · [GitHub Releases](https://github.com/syumai/mymo/releases) · [Upstream mo](https://github.com/k1LoW/mo)
 
 ![A Markdown document rendered by mo inside mymo](docs/preview.png)
 
@@ -77,7 +77,7 @@ The release environment is restricted to version tags. Its MYGO_UPDATER_PRIVATE_
 
 The [Pages workflow](.github/workflows/pages.yml) runs only when started manually. It requires an existing published release tag such as `v1.2.3` and a repository configured for Pages with GitHub Actions as its source. It does not enable Pages. No push, merge or release deploys the site automatically.
 
-The public page links directly to GitHub Release assets. The Pages artifact contains only HTML, the icon, the screenshot and two license notices.
+The public page links directly to GitHub Release assets. The Pages artifact contains only the download page, the bilingual Mac guide, the icon, the screenshot and two license notices.
 
 ## Credits and licenses
 

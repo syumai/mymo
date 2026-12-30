@@ -86,7 +86,10 @@ const html = rows.map(([label, prefix]) => {
     const title = f.endsWith(".tar.gz") ? "tar.gz" : kind === "universal" ? "Universal" : kind;
     return `<a download href="${assets}/${basename(f)}">${title} ↓</a>`;
   });
-  return `<div class="row"><h3>${label}</h3><div class="downloads">${links.join("")}</div></div>`;
+  const guide = prefix === "darwin-"
+    ? '<div class="guide"><a href="mac.html">Mac installation guide</a> · <a href="mac.html#ja" lang="ja">日本語</a></div>'
+    : "";
+  return `<div class="row"><h3>${label}</h3><div><div class="downloads">${links.join("")}</div>${guide}</div></div>`;
 });
 const mo = readFileSync(pages ? ".build/release.mod" : "go.mod", "utf8").match(/github\.com\/k1LoW\/mo\s+(v[\w.-]+)/)[1];
 const page = readFileSync("docs/index.html", "utf8")
@@ -95,6 +98,6 @@ const page = readFileSync("docs/index.html", "utf8")
   .replace("{{assets}}", assets)
   .replace("{{downloads}}", html.join("\n"));
 writeFileSync(site + "/index.html", page);
-for (const file of ["resources/icon.png", "docs/preview.png", "LICENSE", "LICENSE-mo"]) {
+for (const file of ["resources/icon.png", "docs/preview.png", "docs/mac.html", "LICENSE", "LICENSE-mo"]) {
   copyFileSync(file, site + "/" + basename(file));
 }

@@ -79,6 +79,7 @@ function markMatches(article: HTMLElement, ranges: Range[]) {
   article.addEventListener("scroll", paint, true);
   paint();
   return {
+    layer,
     matches,
     remove() {
       resize.disconnect();
@@ -125,6 +126,8 @@ export function PageFind() {
     setHits(null);
     const container = document.querySelector("main > .overflow-y-auto");
     if (!container || !term) return;
+    const currentArticle = () => container.querySelector<HTMLElement>("article.markdown-body");
+    let article: HTMLElement | null = null;
     let marks: ReturnType<typeof markMatches> | undefined;
     let timer = 0;
     const schedule = () => {
@@ -133,17 +136,23 @@ export function PageFind() {
         timer = 0;
         watcher.disconnect();
         marks?.remove();
-        const article = container.querySelector<HTMLElement>("article.markdown-body");
+        const previous = article;
+        article = currentArticle();
         const ranges = article ? find(article, term) : [];
         marks = article && ranges.length ? markMatches(article, ranges) : undefined;
-        setIndex(0);
+        if (previous !== article || !ranges.length) setIndex(0);
+        else setIndex(i => Math.min(i, ranges.length - 1));
         setHits(marks?.matches ?? []);
         watcher.observe(container, { childList: true, characterData: true, subtree: true });
       }, 40);
     };
     const watcher = new MutationObserver(records => {
-      // Resizing the page repaints the marks without changing the search.
-      if (records.some(r => !(r.target instanceof Element && r.target.closest(".mymo-find-marks")))) schedule();
+      // The scroll container also holds mo's sticky title, which changes
+      // while stepping through hits. Only search again for a new article
+      // or edits to its content, never for title or highlight updates.
+      if (article !== currentArticle() || records.some(({ target }) =>
+        article?.contains(target) && !marks?.layer.contains(target)
+      )) schedule();
     });
     schedule();
     return () => {
@@ -160,9 +169,11 @@ export function PageFind() {
     const box = document.querySelector("main > .overflow-y-auto");
     if (box) {
       const bounds = box.getBoundingClientRect();
+      const label = hit.range.startContainer.parentElement?.closest("article")?.previousElementSibling;
+      const top = label?.classList.contains("sticky") ? label.getBoundingClientRect().bottom : bounds.top;
       const rect = hit.range.getBoundingClientRect();
-      if (rect.top < bounds.top || rect.bottom > bounds.bottom) {
-        box.scrollTop += rect.top - bounds.top - bounds.height / 2;
+      if (rect.top < top || rect.bottom > bounds.bottom) {
+        box.scrollTop += (rect.top + rect.bottom - top - bounds.bottom) / 2;
       }
     }
     return () => { hit.group.classList.remove("current"); };

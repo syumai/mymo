@@ -8,6 +8,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo"
@@ -30,7 +31,8 @@ func init() {
 			log.Fatal(err)
 		}
 	}
-	write(first, "# First\n\n日本語の本文、日本**語**。\n\nGoogle、Go、Go言語、Go**言語**。\n\nA\n\nAB\n\nABC\n\n[Next](second.md)")
+	write(first, "# First\n\n日本語の本文、日本**語**。\n\nGoogle、Go、Go言語、Go**言語**。\n\nA\n\nAB\n\nABC\n\n[Next](second.md)\n\n"+
+		"needle\n\n"+strings.Repeat("more text\n\n", 60)+"needle\n\nneedle")
 	write(second, "# Second")
 	folder := filepath.Join(dir, "folder")
 	if err := os.MkdirAll(filepath.Join(folder, "nested"), 0700); err != nil {
@@ -176,6 +178,25 @@ func init() {
 						return y >= rect.top-1 && y < rect.bottom;
 					})?.textContent).join(",")`, []string{"A,AB,ABC", "AB,ABC", "ABC"}[i])
 			}
+			// Scrolling past the first heading updates mo's sticky label. Hidden
+			// WebViews can suspend the animation frame that normally updates it.
+			typeQuery("needle")
+			waitFor(count, "1 / 3")
+			click(`#mymo-find button[aria-label="Next match"]`)
+			waitFor(count, "2 / 3")
+			run(`const label = document.querySelector("article.markdown-body").previousElementSibling;
+				label.firstChild.data = "First - 日本語 document.md";
+				window.labelSettled = false;
+				setTimeout(() => { window.labelSettled = true; }, 180)`)
+			waitFor(`return window.labelSettled ? "ready" : ""`, "ready")
+			waitFor(count, "2 / 3")
+			waitFor(`const box = document.querySelector("main > .overflow-y-auto");
+				const current = document.querySelector(".mymo-find-marks .current span")?.getBoundingClientRect();
+				return box.scrollTop > 0 && current?.bottom <= box.getBoundingClientRect().bottom ? "visible" : ""`, "visible")
+			click(`#mymo-find button[aria-label="Next match"]`)
+			waitFor(count, "3 / 3")
+			click(`#mymo-find button[aria-label="Next match"]`)
+			waitFor(count, "1 / 3")
 			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))`)
 			waitFor("return document.getElementById('mymo-find') ? 'open' : 'closed'", "closed")
 			waitFor(noHighlights, "clear")

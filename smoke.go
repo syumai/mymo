@@ -30,7 +30,7 @@ func init() {
 			log.Fatal(err)
 		}
 	}
-	write(first, "# First\n\n日本語の本文、日本**語**。\n\nGoogle、Go、Go言語、Go**言語**。\n\n[Next](second.md)")
+	write(first, "# First\n\n日本語の本文、日本**語**。\n\nGoogle、Go、Go言語、Go**言語**。\n\nA\n\nAB\n\nABC\n\n[Next](second.md)")
 	write(second, "# Second")
 	folder := filepath.Join(dir, "folder")
 	if err := os.MkdirAll(filepath.Join(folder, "nested"), 0700); err != nil {
@@ -118,14 +118,14 @@ func init() {
 			waitFor(count, "2 / 2")
 			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",shiftKey:true,bubbles:true}))`)
 			waitFor(count, "1 / 2")
-			waitFor(`return !CSS.highlights || CSS.highlights.has("mymo-current") ? "ready" : ""`, "ready")
+			waitFor(`return document.querySelector(".mymo-find-marks .current span") ? "ready" : ""`, "ready")
 			// IME conversion must invalidate the old prefix, even when the final
 			// value is delivered by compositionend without a trailing input event.
 			typeQuery("Go")
 			waitFor(count, "1 / 4")
 			run(`document.activeElement.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}))`)
 			waitFor(count, "")
-			noHighlights := `return CSS.highlights?.has("mymo-matches") || CSS.highlights?.has("mymo-current") ? "stale" : "clear"`
+			noHighlights := `return document.querySelector(".mymo-find-marks") ? "stale" : "clear"`
 			waitFor(noHighlights, "clear")
 			typeQuery("Goげんご")
 			run(`const input=document.activeElement;
@@ -133,11 +133,20 @@ func init() {
 				Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"Go言語");
 				input.dispatchEvent(new CompositionEvent("compositionend",{data:"言語",bubbles:true}))`)
 			waitFor(count, "1 / 2")
-			exactMatches := `if (!CSS.highlights) return String(window.getSelection());
-				const all = Array.from(CSS.highlights.get("mymo-matches") || [], String);
-				const current = Array.from(CSS.highlights.get("mymo-current") || [], String);
-				return all.length === 2 && all.every(text => text === "Go言語") ? current.join("") : ""`
-			waitFor(exactMatches, "Go言語")
+			// Check the painted boxes against the expected document text, not
+			// just the match counter. The second match crosses bold markup.
+			exactMatches := `const groups = document.querySelectorAll(".mymo-find-marks > div");
+				const p = Array.from(document.querySelectorAll("article p")).find(p=>p.textContent.startsWith("Google"));
+				const r = new Range();
+				const offset = p.firstChild.data.indexOf("Go言語");
+				r.setStart(p.firstChild, offset);
+				r.setEnd(p.firstChild, offset+4);
+				const expected = r.getBoundingClientRect();
+				const actual = groups[0]?.querySelector("span")?.getBoundingClientRect();
+				return groups.length === 2 && groups[0].classList.contains("current") &&
+					groups[1].children.length > 1 && Math.abs(actual.left-expected.left)<1 &&
+					Math.abs(actual.right-expected.right)<1 ? "exact" : ""`
+			waitFor(exactMatches, "exact")
 			typeQuery("Go言語X")
 			waitFor(count, "No matches")
 			waitFor(noHighlights, "clear")
@@ -145,11 +154,28 @@ func init() {
 			waitFor(count, "1 / 4")
 			typeQuery("Go言語")
 			waitFor(count, "1 / 2")
-			waitFor(exactMatches, "Go言語")
+			waitFor(exactMatches, "exact")
 			click(`#mymo-find button[aria-label="Previous match"]`)
 			waitFor(count, "2 / 2")
 			click(`#mymo-find button[aria-label="Next match"]`)
 			waitFor(count, "1 / 2")
+			// Replace the Japanese query, then extend the Latin prefix one key
+			// at a time. No mark may remain on an earlier, shorter line.
+			for i, query := range []string{"A", "AB", "ABC"} {
+				// Exercise input even when React's value tracker already knows
+				// the new value and does not synthesize a change event.
+				run(fmt.Sprintf(`const input = document.querySelector("#mymo-find input");
+					input.value = %q;
+					input.dispatchEvent(new InputEvent("input", {bubbles:true, inputType:"insertText"}))`, query))
+				waitFor(count, fmt.Sprintf("1 / %d", 3-i))
+				waitFor(`const marks = Array.from(document.querySelectorAll(".mymo-find-marks span"));
+					const lines = Array.from(document.querySelectorAll("article p")).filter(p=>p.textContent.startsWith("A"));
+					return marks.map(mark => lines.find(p => {
+						const rect = p.getBoundingClientRect();
+						const y = mark.getBoundingClientRect().top;
+						return y >= rect.top-1 && y < rect.bottom;
+					})?.textContent).join(",")`, []string{"A,AB,ABC", "AB,ABC", "ABC"}[i])
+			}
 			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))`)
 			waitFor("return document.getElementById('mymo-find') ? 'open' : 'closed'", "closed")
 			waitFor(noHighlights, "clear")

@@ -4,7 +4,7 @@ const ja = document.documentElement.lang === "ja";
 const title = ja ? "ページ内検索" : "Find in Page";
 
 // Search the rendered article, including text split by inline markup or
-// syntax highlighting. Never rewrite mo's DOM to insert highlight spans.
+// syntax highlighting. Leave mo's text nodes intact.
 function find(article: Element, term: string): Range[] {
   const pattern = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "giu");
   const walker = document.createTreeWalker(article, NodeFilter.SHOW_TEXT);
@@ -40,11 +40,59 @@ function find(article: Element, term: string): Range[] {
   return result;
 }
 
+type Match = { range: Range; group: HTMLDivElement };
+
+// Paint in a disposable layer. Removing the layer removes every old match
+// without relying on the WebView repainting deleted CSS highlight ranges.
+// The Markdown, text selection and copy operations are left untouched.
+function markMatches(article: HTMLElement, ranges: Range[]) {
+  const layer = document.createElement("div");
+  layer.className = "mymo-find-marks";
+  layer.setAttribute("aria-hidden", "true");
+  const matches: Match[] = ranges.map(range => ({
+    range, group: layer.appendChild(document.createElement("div")),
+  }));
+  article.prepend(layer);
+
+  function paint() {
+    const origin = layer.getBoundingClientRect();
+    // Read all geometry before writing. Code blocks and tables may scroll
+    // horizontally independently of the article.
+    const boxes = matches.map(({ range }) => {
+      const start = range.startContainer.parentElement;
+      const clip = start?.closest("pre, table")?.getBoundingClientRect();
+      return Array.from(range.getClientRects(), rect => {
+        const left = Math.max(rect.left, clip?.left ?? rect.left);
+        const right = Math.min(rect.right, clip?.right ?? rect.right);
+        const mark = document.createElement("span");
+        mark.style.left = (left - origin.left) + "px";
+        mark.style.top = (rect.top - origin.top) + "px";
+        mark.style.width = Math.max(0, right - left) + "px";
+        mark.style.height = rect.height + "px";
+        return mark;
+      });
+    });
+    matches.forEach(({ group }, i) => group.replaceChildren(...boxes[i]));
+  }
+  const resize = new ResizeObserver(paint);
+  resize.observe(article);
+  article.addEventListener("scroll", paint, true);
+  paint();
+  return {
+    matches,
+    remove() {
+      resize.disconnect();
+      article.removeEventListener("scroll", paint, true);
+      layer.remove();
+    },
+  };
+}
+
 export function PageFind() {
   const [open, setOpen] = useState(false);
   const [value, setValue] = useState("");
   const [composing, setComposing] = useState(false);
-  const [hits, setHits] = useState<Range[] | null>(null);
+  const [hits, setHits] = useState<Match[] | null>(null);
   const term = open && !composing && value.trim() ? value : "";
   const [index, setIndex] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -74,58 +122,50 @@ export function PageFind() {
   }, [open]);
 
   useLayoutEffect(() => {
-    // Clear the old ranges before paint, including while an IME is composing.
-    // null means pending or idle. Only a completed search can have zero hits.
     setHits(null);
     const container = document.querySelector("main > .overflow-y-auto");
     if (!container || !term) return;
-    // Coalesce document changes without postponing a pending search. Hidden
-    // WebViews can suspend animation frames even when the document changes.
+    let marks: ReturnType<typeof markMatches> | undefined;
     let timer = 0;
-    function schedule() {
+    const schedule = () => {
       if (timer) return;
       timer = window.setTimeout(() => {
         timer = 0;
-        const article = container?.querySelector("article.markdown-body");
+        watcher.disconnect();
+        marks?.remove();
+        const article = container.querySelector<HTMLElement>("article.markdown-body");
+        const ranges = article ? find(article, term) : [];
+        marks = article && ranges.length ? markMatches(article, ranges) : undefined;
         setIndex(0);
-        setHits(article ? find(article, term) : []);
+        setHits(marks?.matches ?? []);
+        watcher.observe(container, { childList: true, characterData: true, subtree: true });
       }, 40);
-    }
+    };
+    const watcher = new MutationObserver(records => {
+      // Resizing the page repaints the marks without changing the search.
+      if (records.some(r => !(r.target instanceof Element && r.target.closest(".mymo-find-marks")))) schedule();
+    });
     schedule();
-    const watcher = new MutationObserver(schedule);
-    watcher.observe(container, { childList: true, characterData: true, subtree: true });
-    return () => { watcher.disconnect(); clearTimeout(timer); };
+    return () => {
+      watcher.disconnect();
+      clearTimeout(timer);
+      marks?.remove();
+    };
   }, [term]);
-
-  useLayoutEffect(() => {
-    if (!CSS.highlights || !hits?.length) return;
-    const all = new Highlight();
-    for (const range of hits) all.add(range);
-    CSS.highlights.set("mymo-matches", all);
-    return () => { CSS.highlights.delete("mymo-matches"); };
-  }, [hits]);
 
   useLayoutEffect(() => {
     const hit = hits?.[index];
     if (!hit) return;
+    hit.group.classList.add("current");
     const box = document.querySelector("main > .overflow-y-auto");
     if (box) {
       const bounds = box.getBoundingClientRect();
-      const rect = hit.getBoundingClientRect();
+      const rect = hit.range.getBoundingClientRect();
       if (rect.top < bounds.top || rect.bottom > bounds.bottom) {
         box.scrollTop += rect.top - bounds.top - bounds.height / 2;
       }
     }
-    if (CSS.highlights) {
-      const current = new Highlight(hit);
-      current.priority = 1;
-      CSS.highlights.set("mymo-current", current);
-      return () => { CSS.highlights.delete("mymo-current"); };
-    }
-    const selection = window.getSelection();
-    selection?.removeAllRanges();
-    selection?.addRange(hit);
-    return () => { if (selection?.rangeCount && selection.getRangeAt(0) === hit) selection.removeAllRanges(); };
+    return () => { hit.group.classList.remove("current"); };
   }, [hits, index]);
 
   if (!open) return null;
@@ -156,10 +196,18 @@ export function PageFind() {
           <circle cx="11" cy="11" r="7" />
           <path d="m16.5 16.5 4.5 4.5" />
         </svg>
-        <input ref={input} value={value} placeholder={title} aria-label={title}
+        <input ref={input} defaultValue={value} placeholder={title} aria-label={title}
           className="h-8 min-w-0 flex-1 bg-transparent text-gh-text placeholder:text-gh-text-secondary outline-none"
           spellCheck={false} autoComplete="off" autoCapitalize="off" autoCorrect="off"
-          onChange={e => setValue(e.currentTarget.value)}
+          onInput={e => {
+            // The DOM owns the edit buffer, including the marked text of an
+            // IME. A plain input event also ends an interrupted composition.
+            if (e.nativeEvent instanceof InputEvent) setComposing(e.nativeEvent.isComposing);
+            setValue(e.currentTarget.value);
+          }}
+          onKeyUp={e => {
+            if (!composing && !e.nativeEvent.isComposing) setValue(e.currentTarget.value);
+          }}
           onCompositionStart={() => setComposing(true)}
           onCompositionEnd={e => {
             setValue(e.currentTarget.value);

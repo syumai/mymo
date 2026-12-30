@@ -39,9 +39,21 @@ main .markdown-body :is(pre, code, kbd, samp) {
   color: inherit;
   font-weight: normal;
 }
-::highlight(mymo-matches) { background-color: #fff0a6; color: #24200c; }
-::highlight(mymo-current) { background-color: #ffac56; color: #251504; }
-[data-theme="dark"] ::highlight(mymo-matches) { background-color: #695317; color: #fff6cc; }
+.mymo-find-marks {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  overflow: clip;
+  overflow-anchor: none;
+  pointer-events: none;
+  user-select: none;
+  mix-blend-mode: multiply;
+}
+.mymo-find-marks span { position: absolute; background: #ffe479; }
+.mymo-find-marks .current span { background: #ff9d38; }
+[data-theme="dark"] .mymo-find-marks { mix-blend-mode: screen; }
+[data-theme="dark"] .mymo-find-marks span { background: #5e4908; }
+[data-theme="dark"] .mymo-find-marks .current span { background: #a34206; }
 #mymo-find { --find-focus: #0969da; }
 [data-theme="dark"] #mymo-find { --find-focus: #58a6ff; }
 #mymo-find .find-field:focus-within {

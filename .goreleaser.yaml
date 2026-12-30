@@ -17,9 +17,10 @@ release:
     for the Markdown viewer, search, file watching and original logo.
     mymo is an independent desktop wrapper using [MyGo](https://github.com/egoist/mygo).
 
-    [Download guide](https://github.com/syumai/mymo/blob/{{ .Tag }}/DOWNLOAD.md) ·
+    [Download mymo](https://syumai.github.io/mymo/) · [Download guide](https://github.com/syumai/mymo/blob/{{ .Tag }}/DOWNLOAD.md) ·
     [mo license](https://github.com/k1LoW/mo/blob/{{ .Env.MO_VERSION }}/LICENSE)
 
     macOS builds are signed ad hoc and have not been notarized. Windows installers are unsigned.
+    In-app updates use signed archives. For Linux system packages, use your package manager.
   extra_files:
     - glob: dist/assets/*

@@ -4,3 +4,6 @@
 /go.work
 /go.work.sum
 /mygo_windows_*.syso
+
+# MyGo signing material
+mygo-update.key

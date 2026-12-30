@@ -253,3 +253,73 @@ func LicenseError() string { return In(i18n.Locale()).LicenseError() }
 func (msgs Messages) LicenseError() string {
 	return Catalog.Format(msgs.locale, "licenseError", nil)
 }
+
+// UpdateSettings says "Update Settings…"
+// in the language the app shows.
+func UpdateSettings() string { return In(i18n.Locale()).UpdateSettings() }
+
+// UpdateSettings says "Update Settings…"
+// in the language of msgs.
+func (msgs Messages) UpdateSettings() string {
+	return Catalog.Format(msgs.locale, "updateSettings", nil)
+}
+
+// UpdatePrompt says "How should mymo check for updates?"
+// in the language the app shows.
+func UpdatePrompt() string { return In(i18n.Locale()).UpdatePrompt() }
+
+// UpdatePrompt says "How should mymo check for updates?"
+// in the language of msgs.
+func (msgs Messages) UpdatePrompt() string {
+	return Catalog.Format(msgs.locale, "updatePrompt", nil)
+}
+
+// UpdateDetail says "mymo can check GitHub daily. Automatic installs take effect the next time you open mymo. You can change this in Setti…"
+// in the language the app shows.
+func UpdateDetail() string { return In(i18n.Locale()).UpdateDetail() }
+
+// UpdateDetail says "mymo can check GitHub daily. Automatic installs take effect the next time you open mymo. You can change this in Setti…"
+// in the language of msgs.
+func (msgs Messages) UpdateDetail() string {
+	return Catalog.Format(msgs.locale, "updateDetail", nil)
+}
+
+// ManualUpdates says "Manually"
+// in the language the app shows.
+func ManualUpdates() string { return In(i18n.Locale()).ManualUpdates() }
+
+// ManualUpdates says "Manually"
+// in the language of msgs.
+func (msgs Messages) ManualUpdates() string {
+	return Catalog.Format(msgs.locale, "manualUpdates", nil)
+}
+
+// NotifyUpdates says "Notify Me"
+// in the language the app shows.
+func NotifyUpdates() string { return In(i18n.Locale()).NotifyUpdates() }
+
+// NotifyUpdates says "Notify Me"
+// in the language of msgs.
+func (msgs Messages) NotifyUpdates() string {
+	return Catalog.Format(msgs.locale, "notifyUpdates", nil)
+}
+
+// InstallUpdates says "Install Automatically"
+// in the language the app shows.
+func InstallUpdates() string { return In(i18n.Locale()).InstallUpdates() }
+
+// InstallUpdates says "Install Automatically"
+// in the language of msgs.
+func (msgs Messages) InstallUpdates() string {
+	return Catalog.Format(msgs.locale, "installUpdates", nil)
+}
+
+// Cancel says "Cancel"
+// in the language the app shows.
+func Cancel() string { return In(i18n.Locale()).Cancel() }
+
+// Cancel says "Cancel"
+// in the language of msgs.
+func (msgs Messages) Cancel() string {
+	return Catalog.Format(msgs.locale, "cancel", nil)
+}

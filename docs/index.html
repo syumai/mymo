@@ -30,9 +30,13 @@ small{display:block;margin-top:18px;color:#405963}footer{justify-content:flex-st
 <img src="preview.png" alt="A local Markdown file rendered by mo in the mymo desktop app">
 </header>
 <section><h2>Download mymo {{version}}</h2>
-{{access}}
 {{downloads}}
-<small>macOS builds are signed ad hoc and have not been notarized. Windows installers are unsigned and use WebView2. Linux requires GTK 3 and WebKitGTK 4.1.</small>
+<h2 style="margin-top:24px">Install and update</h2>
+<p><strong>macOS</strong> — Open the DMG and drag mymo into Applications. Universal works on Intel and Apple silicon. The app is signed ad hoc and has no Apple notarization. macOS may block the first launch. Review <a href="https://support.apple.com/en-us/102445">Apple’s safety guidance</a> before opening it.</p>
+<p><strong>Windows</strong> — Run the installer for your processor. The app requires WebView2. Both the app and installer are unsigned, so SmartScreen may warn you or block installation.</p>
+<p><strong>Linux</strong> — Install the DEB or RPM with your package manager, or extract the entire tar.gz into its own writable directory and run <code>./mymo</code>. Requires GTK 3 and WebKitGTK 4.1.</p>
+<p><strong>Updates</strong> — Choose manual checks, notifications or automatic installation in Settings. mymo verifies the signature of each in-app update. For DEB and RPM installs, download the next package here and use your package manager.</p>
+<a href="https://github.com/syumai/mymo/blob/main/DOWNLOAD.md">Installation guide ↗</a>
 </section>
 <footer>
 <a href="https://github.com/k1LoW/mo">Upstream k1LoW/mo ↗</a>

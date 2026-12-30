@@ -145,6 +145,15 @@ func handler(state *mo.State, pick func(bool)) http.Handler {
 	h := mo.NewHandler(state)
 	routes := http.NewServeMux()
 	preferences(routes)
+	routes.HandleFunc("POST /mymo/update-settings", func(w http.ResponseWriter, r *http.Request) {
+		win := mygo.CallerWindow(r.Context())
+		w.WriteHeader(http.StatusNoContent)
+		go mygo.RunOnMain(func() {
+			if win != nil && !win.IsDestroyed() {
+				updatePreferences(win)
+			}
+		})
+	})
 	for _, pattern := range []string{
 		"GET /", "POST /_/api/groups/{group}/files/open",
 		"DELETE /_/api/groups/{group}/files/{id}",

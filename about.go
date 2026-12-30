@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/updater"
 	"github.com/k1LoW/mo/version"
 	"github.com/syumai/mymo/locales"
 )
@@ -15,6 +16,7 @@ const upstreamURL = "https://github.com/k1LoW/mo"
 func helpMenu() *mygo.MenuItem {
 	return &mygo.MenuItem{Label: locales.Help(), Submenu: []*mygo.MenuItem{
 		{Label: locales.AboutMenu(), Click: func(_ *mygo.MenuItem, w *mygo.Window) { about(w) }},
+		updater.MenuItem(),
 		{Label: locales.Visit(), Click: func(*mygo.MenuItem, *mygo.Window) { external(upstreamURL) }},
 		{Label: locales.CreditsMenu(), Click: func(*mygo.MenuItem, *mygo.Window) { showLicenses() }},
 	}}

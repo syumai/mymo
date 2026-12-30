@@ -21,5 +21,12 @@
   "license": "mymo is an independent desktop wrapper built with MyGo. Both mo and mymo are MIT licensed.",
   "visitButton": "Visit k1LoW/mo",
   "licenses": "Licenses",
-  "licenseError": "Could not open licenses"
+  "licenseError": "Could not open licenses",
+  "updateSettings": "Update Settings…",
+  "updatePrompt": "How should mymo check for updates?",
+  "updateDetail": "mymo can check GitHub daily. Automatic installs take effect the next time you open mymo. You can change this in Settings.",
+  "manualUpdates": "Manually",
+  "notifyUpdates": "Notify Me",
+  "installUpdates": "Install Automatically",
+  "cancel": "Cancel"
 }

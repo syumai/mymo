@@ -1,5 +1,5 @@
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify } from "node:crypto";
 import { basename } from "node:path";
 
 // MyGo can skip a platform tool it cannot find. Fail before release if
@@ -18,6 +18,31 @@ for (const arch of ["arm64", "amd64"]) {
   );
 }
 files.push(`darwin-universal/mymo-${version}.dmg`);
+// Only display installers on the download page. MyGo fetches manifests
+// and archives directly from the latest published GitHub release.
+const downloads = [...files];
+if (process.argv[3] === "--updates") {
+  const { updates } = JSON.parse(readFileSync("mygo.json", "utf8"));
+  const key = createPublicKey({
+    key: { kty: "OKP", crv: "Ed25519", x: Buffer.from(updates.publicKey, "base64").toString("base64url") },
+    format: "jwk",
+  });
+  for (const target of new Set(files.map(file => file.split("/")[0]))) {
+    const manifest = target + "/update-" + target + ".json";
+    const m = JSON.parse(readFileSync("dist/" + manifest, "utf8"));
+    const name = `mymo-${version}-${target}.tar.gz`;
+    const url = `https://github.com/${updates.github}/releases/download/v${version}/${name}`;
+    const archive = target + "/" + name;
+    const data = readFileSync("dist/" + archive);
+    const digest = createHash("sha256").update(data).digest();
+    if (m.version !== version || m.url !== url || m.size !== data.length || m.deltas?.length ||
+        !verify(null, digest, key, Buffer.from(m.signature, "base64"))) {
+      throw Error("Invalid update for " + target);
+    }
+    files.push(manifest);
+    if (!files.includes(archive)) files.push(archive);
+  }
+}
 const pages = process.argv[3] === "--pages";
 const site = pages ? ".build/pages" : "dist";
 const assets = pages ? `https://github.com/syumai/mymo/releases/download/v${version}` : "assets";
@@ -55,7 +80,7 @@ const rows = [
   ["Linux · arm64", "linux-arm64"],
 ];
 const html = rows.map(([label, prefix]) => {
-  const links = files.filter(f => f.startsWith(prefix)).map(f => {
+  const links = downloads.filter(f => f.startsWith(prefix)).map(f => {
     const [platform, arch] = f.split("/")[0].split("-");
     const kind = platform === "linux" ? f.split(".").pop() : arch;
     const title = f.endsWith(".tar.gz") ? "tar.gz" : kind === "universal" ? "Universal" : kind;
@@ -67,7 +92,6 @@ const mo = readFileSync(pages ? ".build/release.mod" : "go.mod", "utf8").match(/
 const page = readFileSync("docs/index.html", "utf8")
   .replace("{{version}}", "v" + version)
   .replace("{{mo}}", mo)
-  .replace("{{access}}", pages ? "<p>Downloads require a GitHub account with access to the private mymo repository.</p>" : "")
   .replace("{{assets}}", assets)
   .replace("{{downloads}}", html.join("\n"));
 writeFileSync(site + "/index.html", page);

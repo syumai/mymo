@@ -62,10 +62,15 @@ const notices = ".build/notices";
 mkdirSync(notices, { recursive: true });
 cpSync("LICENSE", join(notices, "mymo.txt"));
 cpSync(join(dest, "LICENSE"), join(notices, "mo.txt"));
+const elk = JSON.parse(readFileSync(join(frontend, "node_modules/.pnpm/node_modules/elkjs/package.json"), "utf8"));
 writeFileSync(join(notices, "README.txt"), `mymo is powered by k1LoW/mo ${mo.Version}.
 Markdown rendering, search, live preview and logo by k1LoW and the mo project.
 https://github.com/k1LoW/mo
 See mo.txt for mo's MIT license.
+
+Mermaid includes elkjs ${elk.version}. Its source is available under the
+Eclipse Public License 2.0 at https://github.com/kieler/elkjs/tree/${elk.version}
+See frontend.txt for the license.
 
 Desktop integration by syumai using MyGo (https://github.com/egoist/mygo).
 See mymo.txt, go.txt and frontend.txt for licenses and credits.

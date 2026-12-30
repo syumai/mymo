@@ -103,6 +103,10 @@ export function Settings() {
           </div>
           <code style={{fontFamily: fonts.code ? JSON.stringify(fonts.code) : undefined}}>const count = 1234567890</code>
         </div>
+        <button type="button" className="mt-4 cursor-pointer text-gh-accent underline" onClick={() => {
+          void fetch("/mymo/update-settings", { method: "POST" })
+            .then(r => { if (!r.ok) setFailed(true); }).catch(() => setFailed(true));
+        }}>{ja ? "アップデート設定…" : "Update Settings…"}</button>
         {failed && <p role="alert">{ja ? "設定を読み書きできませんでした。" : "Could not load or save settings."}</p>}
         <div className="mt-5 flex justify-end gap-3">
           <button type="button" className="cursor-pointer px-3 py-2" onClick={() => dialog.current?.close()}>{ja ? "キャンセル" : "Cancel"}</button>

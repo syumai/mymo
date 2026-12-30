@@ -40,6 +40,7 @@ func (app *desktop) run() error {
 		return err
 	}
 	mygo.App.SetName("mymo")
+	app.setupUpdates()
 	mygo.App.SetOpenFileExtensions(extensions...)
 	var pending []string
 	mygo.App.OnOpenFile(func(path string) {
@@ -51,13 +52,19 @@ func (app *desktop) run() error {
 	})
 	mygo.App.WhenReady(func() {
 		app.menu()
-		v := app.newWindow("/")
+		v := app.restoreAfterUpdate()
+		if v == nil {
+			v = app.newWindow("/")
+		}
+		askUpdatePreference(v.win)
 		v.open(pending)
 		pending = nil
 		mygo.App.OnLocaleChanged(func(string) {
 			app.menu()
 			for _, w := range mygo.Windows() {
-				w.Page().Reload()
+				if _, ok := app.viewers.Load(w); ok {
+					w.Page().Reload()
+				}
 			}
 		})
 	})
@@ -74,14 +81,15 @@ func (app *desktop) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 func (app *desktop) active(w *mygo.Window) *viewer {
-	if w == nil {
-		if windows := mygo.Windows(); len(windows) > 0 {
-			w = windows[0]
+	if v, ok := app.viewers.Load(w); ok {
+		return v.(*viewer)
+	}
+	for _, win := range mygo.Windows() {
+		if v, ok := app.viewers.Load(win); ok {
+			return v.(*viewer)
 		}
 	}
-	value, _ := app.viewers.Load(w)
-	v, _ := value.(*viewer)
-	return v
+	return nil
 }
 
 func (app *desktop) menu() {

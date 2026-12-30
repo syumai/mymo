@@ -21,5 +21,12 @@
   "license": "mymo は MyGo を使って独自に開発したデスクトップアプリです。mo と mymo はともに MIT ライセンスで提供されています。",
   "visitButton": "k1LoW/mo を開く",
   "licenses": "ライセンス",
-  "licenseError": "ライセンスを開けませんでした"
+  "licenseError": "ライセンスを開けませんでした",
+  "updateSettings": "アップデート設定…",
+  "updatePrompt": "アップデートの確認方法を選んでください",
+  "updateDetail": "GitHub で毎日更新を確認できます。自動インストールした更新は次回起動時に反映されます。この選択は設定から変更できます。",
+  "manualUpdates": "手動で確認",
+  "notifyUpdates": "通知のみ",
+  "installUpdates": "自動インストール",
+  "cancel": "キャンセル"
 }

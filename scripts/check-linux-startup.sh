@@ -18,6 +18,10 @@ cleanup() {
 trap cleanup EXIT
 
 export XDG_CONFIG_HOME="$work/config" XDG_CACHE_HOME="$work/cache" XDG_DATA_HOME="$work/data"
+# Manual checks already chosen, so the native first-run prompt will not
+# intercept the automated WebView startup checks.
+mkdir -p "$XDG_CONFIG_HOME/mymo"
+printf '{"automaticChecks":false}\n' > "$XDG_CONFIG_HOME/mymo/updater.json"
 cd "$work"
 tar -xzf "$archive"
 printf '# Startup check\n\nThe packaged viewer opened a local document.\n' > startup.md

@@ -6,7 +6,7 @@ Thank you to [k1LoW](https://github.com/k1LoW) and the mo contributors for the M
 
 [Browse mymo releases](https://github.com/syumai/mymo/releases) · [Get the original mo](https://github.com/k1LoW/mo/releases)
 
-Sign in with an account that has access to the private repository. Downloads appear when a maintainer publishes a release.
+Use the [download page](https://syumai.github.io/mymo/) to choose the right installer. The extra archives and JSON files on GitHub support in-app updates.
 
 | System | Intel or AMD 64-bit | ARM 64-bit |
 | --- | --- | --- |
@@ -14,8 +14,16 @@ Sign in with an account that has access to the private repository. Downloads app
 | Windows | setup ending in amd64.exe | setup ending in arm64.exe |
 | Linux | amd64.deb or x86_64.rpm | arm64.deb or aarch64.rpm |
 
-- **macOS** — The universal DMG has no CPU suffix and runs on both Intel and Apple silicon. Open the disk image and drag mymo.app to Applications. Current builds are signed ad hoc and have not been notarized by Apple.
-- **Windows** — Run the installer for your processor. The app uses the WebView2 Runtime. Current installers are unsigned.
-- **Linux** — Install the package for your distribution. A tar.gz archive is also available for each architecture. Keep the extracted files together. The app uses GTK 3 and WebKitGTK 4.1.
+- **macOS** — The universal DMG has no CPU suffix and runs on both Intel and Apple silicon. Open the disk image and drag mymo.app to Applications. Builds are signed ad hoc and have not been notarized by Apple. If macOS blocks the first launch, check the source and review [Apple’s guidance](https://support.apple.com/en-us/102445). Only if you trust this copy, use **System Settings → Privacy & Security → Open Anyway**. Managed Macs may restrict this option.
+- **Windows** — Run the installer for your processor. The app uses the WebView2 Runtime. Both the installer and app are unsigned. Windows may show an unknown publisher warning or block installation. Review the source before proceeding and respect your device policy.
+- **Linux** — Install the package for your distribution. A tar.gz archive is also available for each architecture. Extract the archive to its own writable directory and run `./mymo` there. Keep the extracted files together. The app uses GTK 3 and WebKitGTK 4.1.
 
 Use SHA256SUMS from the same release to verify your download. Open the Help menu in mymo to find the bundled version of mo, the upstream repository and license notices.
+
+## Updates
+
+On first launch, choose **Manually**, **Notify Me** or **Install Automatically**. Background checks are off until you opt in. You can change this under **View → Settings → Update Settings**. To check now, use **Help → Check for Updates**.
+
+With checks enabled, mymo contacts GitHub after launch and daily while running. It checks the latest published stable release for your platform. MyGo verifies the downloaded archive against the update key embedded in mymo. Automatic installs take effect on the next launch. When restarting after an update, mymo tries to reopen the previous windows and local documents. It temporarily saves their paths in the app’s user data folder.
+
+Install mymo in a writable location for in-app updates. For system-managed installations, including DEB and RPM, use your package manager to install the next release. If you have an earlier test build without an updater, install this release manually once.

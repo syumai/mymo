@@ -8,7 +8,7 @@
 
 mymo adds native windows, file dialogs, file associations and desktop installers using [MyGo](https://github.com/egoist/mygo). It is maintained independently by [syumai](https://github.com/syumai). For the original browser and command-line experience, [get mo directly](https://github.com/k1LoW/mo#readme).
 
-[Download guide](DOWNLOAD.md) · [GitHub Releases](https://github.com/syumai/mymo/releases) · [Upstream mo](https://github.com/k1LoW/mo)
+[Download mymo](https://syumai.github.io/mymo/) · [Installation and updates](DOWNLOAD.md) · [GitHub Releases](https://github.com/syumai/mymo/releases) · [Upstream mo](https://github.com/k1LoW/mo)
 
 ![A Markdown document rendered by mo inside mymo](docs/preview.png)
 
@@ -30,6 +30,10 @@ Use **←** and **→** to read the previous or next document in sidebar order. 
 **File → New Window** (⌘N or Ctrl+N) opens another view of the current document. To compare two documents, choose **Open in new window** from a file’s menu or ⌘-click / Ctrl-click a Markdown link. All windows in the same app session share the file list, including additions, removals and reordering. Each window keeps its own selection, history and scroll position. Closing a window leaves the list intact.
 
 The app includes mo and its frontend. You do not need to install mo, Go or Node.js. MyGo routes requests to mo inside the app without opening a TCP port. As in mo, documents can load remote images and link to local files. Open documents you trust.
+
+## Updates
+
+Open **Help → Check for Updates** or choose how to check in **View → Settings → Update Settings**. Background checks and automatic installation are opt-in. The app verifies signed updates from GitHub Releases. See [supported installations and OS security warnings](DOWNLOAD.md).
 
 ## Development
 
@@ -57,13 +61,15 @@ On macOS, `make package` builds a universal DMG. To build every target, install 
 
 The [Test workflow](.github/workflows/ci.yml) runs unit tests, Go vet and a real WebView smoke test on macOS, Linux and Windows for every pull request and push to main. The macOS job also builds all seven targets and verifies the package checksums.
 
-Releases are manual. After reviewing the changes, a maintainer pushes a `vX.Y.Z` tag. The [Release workflow](.github/workflows/release.yml) tests and packages that tag, then uses GoReleaser to create a **draft** on GitHub. Review the assets and signing status before publishing. Regular merges and dependency updates do not trigger a release. To create the draft locally, run `make release` at the tag with GoReleaser v2 and GITHUB_TOKEN available. Use only one release path per tag.
+Releases are manual. After adding a version section to CHANGELOG.md and reviewing the changes, a maintainer pushes a `vX.Y.Z` tag. The [Release workflow](.github/workflows/release.yml) tests and packages that tag, then uses GoReleaser to create a **draft** on GitHub. Review the assets and signing status before publishing. Regular merges and dependency updates do not trigger a release. To create the draft locally, run `make release` at the tag with GoReleaser v2, GITHUB_TOKEN and MYGO_UPDATER_PRIVATE_KEY available. Use only one release path per tag.
+
+The release environment is restricted to version tags. Its MYGO_UPDATER_PRIVATE_KEY secret matches the public key in mygo.json. Keep an offline backup. Changing the public key without a migration will strand existing installations. Release builds verify the full signed archives and manifests for seven targets before upload. The two Linux archives are also direct downloads. Publish the reviewed draft as the latest stable release to offer it to installed apps. OS signing and notarization are separate from update signing.
 
 ## GitHub Pages
 
 The [Pages workflow](.github/workflows/pages.yml) runs only when started manually. It requires an existing published release tag such as `v1.2.3` and a repository configured for Pages with GitHub Actions as its source. It does not enable Pages. No push, merge or release deploys the site automatically.
 
-The page would be public. It links to GitHub Releases, where downloads retain the repository’s access controls. The Pages artifact contains only HTML, the icon, the screenshot and two license notices.
+The public page links directly to GitHub Release assets. The Pages artifact contains only HTML, the icon, the screenshot and two license notices.
 
 ## Credits and licenses
 

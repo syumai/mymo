@@ -37,9 +37,14 @@ packages: prepare
 	$(MYGO) build -platform $(TARGETS) -version $(VERSION)
 	node scripts/collect.mjs $(VERSION)
 
-.PHONY: release
+.PHONY: signed-packages release
+signed-packages: prepare
+	@test -n "$$MYGO_UPDATER_PRIVATE_KEY" || { echo "Missing MyGo update signing key"; exit 1; }
+	$(MYGO) build -platform $(TARGETS) -version $(VERSION)
+	node scripts/collect.mjs $(VERSION) --updates
+
 release:
 	@git describe --tags --exact-match --match 'v[0-9]*' HEAD | grep -Ex 'v[0-9]+\.[0-9]+\.[0-9]+'
 	$(MAKE) test smoke
-	$(MAKE) packages VERSION=$$(git describe --tags --exact-match HEAD | cut -c2-)
+	$(MAKE) signed-packages VERSION=$$(git describe --tags --exact-match HEAD | cut -c2-)
 	MO_VERSION=$$(go list -m -f '{{.Version}}' github.com/k1LoW/mo) goreleaser release --clean

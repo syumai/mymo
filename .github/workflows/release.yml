@@ -39,6 +39,7 @@ jobs:
             dist/layout.css
             dist/icon.png
             dist/preview.png
+            dist/og.png
             dist/LICENSE*
 
   draft:

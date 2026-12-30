@@ -101,6 +101,6 @@ const page = readFileSync("docs/index.html", "utf8")
   .replace("{{kit}}", assets + "/" + kit)
   .replace("{{downloads}}", html.join("\n"));
 writeFileSync(site + "/index.html", page);
-for (const file of ["resources/icon.png", "docs/preview.png", "docs/mac.html", "docs/layout.css", "LICENSE", "LICENSE-mo"]) {
+for (const file of ["resources/icon.png", "docs/preview.png", "docs/og.png", "docs/mac.html", "docs/layout.css", "LICENSE", "LICENSE-mo"]) {
   copyFileSync(file, site + "/" + basename(file));
 }

@@ -1,0 +1,30 @@
+<!doctype html>
+<!-- Render from the repository root after make prepare with Playwright Chromium installed.
+node .build/mo/internal/frontend/node_modules/playwright/cli.js screenshot --viewport-size 1200,630 scripts/og.html docs/og.png
+-->
+<meta charset="utf-8">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#122c39;background:radial-gradient(90% 130% at 99% 91%,#82b6c2 0%,#d6eaed 58%,transparent 92%),linear-gradient(110deg,#f6f9fa,#e1eff2);font:26px system-ui,sans-serif;overflow:hidden}
+main{width:1200px;height:630px;display:flex;align-items:center;padding-left:72px}
+section{width:458px;flex:none}
+header{display:flex;align-items:center;gap:9px;font-size:86px;font-weight:760;letter-spacing:-3px;line-height:1;padding-bottom:16px}
+header img{margin-left:-13px;width:121px}
+h1{font-size:54px;line-height:1.08;letter-spacing:-1.2px;margin:24px 0 22px;font-weight:680}
+p{margin:0;color:#385b6b;font-size:25px;font-weight:500}
+footer{margin-top:55px;font-size:27px;color:#35596a}
+b{color:#193e4e;font-weight:720}
+aside{background:white;overflow:hidden;border-radius:16px;flex:none;width:620px;box-shadow:0 35px 60px -12px #1437474d,0 5px 18px #25455421,0 0 0 1px #233c471c}
+aside img{display:block;width:100%}
+div{background:#f5f7f9;color:#415464;font-size:15px;font-weight:600;text-align:center;line-height:38px;position:relative}
+div:before{content:"";position:absolute;top:14px;left:18px;width:11px;height:11px;border-radius:50%;background:#fc645a;box-shadow:18px 0 #fdbc41,36px 0 #36c749}
+</style>
+<main>
+<section>
+<header><img src="../resources/icon.png" alt="">mymo</header>
+<h1>Local Markdown<br>viewer</h1>
+<p>macOS · Windows · Linux</p>
+<footer>Powered by <b>k1LoW/mo</b></footer>
+</section>
+<aside><div>reading.md — mymo</div><img src="../docs/preview.png" alt="Reading a Markdown document in mymo"></aside>
+</main>

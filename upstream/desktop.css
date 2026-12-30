@@ -39,8 +39,36 @@ main .markdown-body :is(pre, code, kbd, samp) {
   color: inherit;
   font-weight: normal;
 }
-::highlight(mymo-matches) { background-color: #ffe581; color: #191919; }
-::highlight(mymo-current) { background-color: #ff963c; color: #191919; }
-#mymo-find button { font-size: 18px; width: 26px; border-radius: 4px; cursor: pointer; }
+::highlight(mymo-matches) { background-color: #fff0a6; color: #24200c; }
+::highlight(mymo-current) { background-color: #ffac56; color: #251504; }
+[data-theme="dark"] ::highlight(mymo-matches) { background-color: #695317; color: #fff6cc; }
+#mymo-find { --find-focus: #0969da; }
+[data-theme="dark"] #mymo-find { --find-focus: #58a6ff; }
+#mymo-find .find-field:focus-within {
+  border-color: var(--find-focus);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--find-focus) 16%, transparent);
+}
+#mymo-find svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#mymo-find button {
+  display: grid;
+  place-items: center;
+  box-sizing: content-box;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  transition: background-color 150ms;
+}
+#mymo-find button:first-child { border-radius: 5px 0 0 5px; }
+#mymo-find button + button { border-left: 1px solid var(--color-gh-border); border-radius: 0 5px 5px 0; }
+#mymo-find button:focus-visible { outline: 2px solid var(--find-focus); outline-offset: -1px; }
 #mymo-find button:disabled { opacity: .4; cursor: default; }
-#mymo-find button:hover { background: var(--color-gh-bg-hover); }
+#mymo-find button:enabled:hover { background: var(--color-gh-bg-hover); }
+#mymo-find button:enabled:active { background: var(--color-gh-bg-active); }

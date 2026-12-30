@@ -30,7 +30,7 @@ func init() {
 			log.Fatal(err)
 		}
 	}
-	write(first, "# First\n\n日本語の本文、日本**語**。\n\n[Next](second.md)")
+	write(first, "# First\n\n日本語の本文、日本**語**。\n\nGoogle、Go、Go言語、Go**言語**。\n\n[Next](second.md)")
 	write(second, "# Second")
 	folder := filepath.Join(dir, "folder")
 	if err := os.MkdirAll(filepath.Join(folder, "nested"), 0700); err != nil {
@@ -106,9 +106,12 @@ func init() {
 			}
 			run(`document.body.dispatchEvent(new KeyboardEvent("keydown",{key:"f",ctrlKey:true,bubbles:true}))`)
 			waitFor("return document.activeElement?.getAttribute('aria-label')", "Find in Page")
-			run(`const input=document.querySelector("#mymo-find input");
-                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"日本語");
-                input.dispatchEvent(new Event("input",{bubbles:true}))`)
+			typeQuery := func(query string) {
+				run(fmt.Sprintf(`const input=document.querySelector("#mymo-find input");
+					Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,%q);
+					input.dispatchEvent(new Event("input",{bubbles:true}))`, query))
+			}
+			typeQuery("日本語")
 			count := "return document.querySelector('#mymo-find output')?.textContent"
 			waitFor(count, "1 / 2")
 			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))`)
@@ -116,8 +119,40 @@ func init() {
 			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",shiftKey:true,bubbles:true}))`)
 			waitFor(count, "1 / 2")
 			waitFor(`return !CSS.highlights || CSS.highlights.has("mymo-current") ? "ready" : ""`, "ready")
+			// IME conversion must invalidate the old prefix, even when the final
+			// value is delivered by compositionend without a trailing input event.
+			typeQuery("Go")
+			waitFor(count, "1 / 4")
+			run(`document.activeElement.dispatchEvent(new CompositionEvent("compositionstart",{bubbles:true}))`)
+			waitFor(count, "")
+			noHighlights := `return CSS.highlights?.has("mymo-matches") || CSS.highlights?.has("mymo-current") ? "stale" : "clear"`
+			waitFor(noHighlights, "clear")
+			typeQuery("Goげんご")
+			run(`const input=document.activeElement;
+				input.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",isComposing:true,bubbles:true}));
+				Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"Go言語");
+				input.dispatchEvent(new CompositionEvent("compositionend",{data:"言語",bubbles:true}))`)
+			waitFor(count, "1 / 2")
+			exactMatches := `if (!CSS.highlights) return String(window.getSelection());
+				const all = Array.from(CSS.highlights.get("mymo-matches") || [], String);
+				const current = Array.from(CSS.highlights.get("mymo-current") || [], String);
+				return all.length === 2 && all.every(text => text === "Go言語") ? current.join("") : ""`
+			waitFor(exactMatches, "Go言語")
+			typeQuery("Go言語X")
+			waitFor(count, "No matches")
+			waitFor(noHighlights, "clear")
+			typeQuery("Go")
+			waitFor(count, "1 / 4")
+			typeQuery("Go言語")
+			waitFor(count, "1 / 2")
+			waitFor(exactMatches, "Go言語")
+			click(`#mymo-find button[aria-label="Previous match"]`)
+			waitFor(count, "2 / 2")
+			click(`#mymo-find button[aria-label="Next match"]`)
+			waitFor(count, "1 / 2")
 			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))`)
 			waitFor("return document.getElementById('mymo-find') ? 'open' : 'closed'", "closed")
+			waitFor(noHighlights, "clear")
 			if ok, err := page.Eval(`return !!document.querySelector('[title$="third.md"]')`); err != nil || ok != true {
 				log.Fatal("multiple selection failed: ", err)
 			}

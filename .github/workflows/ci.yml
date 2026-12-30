@@ -42,6 +42,20 @@ jobs:
           xvfb-run -a bash scripts/check-linux-startup.sh dist/linux-amd64/*-linux-amd64.tar.gz
       - if: runner.os != 'Linux'
         run: go run -tags smoke .
+      - if: runner.os != 'Windows'
+        name: Build the release kit offline from a fresh directory
+        run: |
+          make build-kit VERSION=1.2.3
+          kit=$(mktemp -d)
+          tar -xzf dist/build-kit/mymo-1.2.3-go.tar.gz -C "$kit"
+          cd "$kit/mymo-1.2.3-go"
+          node -e 'const c = require("./mygo.json"); if (c.version !== "1.2.3" || c.updates) process.exit(1)'
+          export GOPROXY=off GOTOOLCHAIN=local GOMODCACHE="$kit/empty"
+          go test ./...
+          go tool mygo build -skip-dmg -skip-installer
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            xvfb-run -a bash "$GITHUB_WORKSPACE/scripts/check-linux-startup.sh" dist/linux-amd64/*-linux-amd64.tar.gz
+          fi
       - if: runner.os == 'macOS'
         name: Check all seven build targets
         run: |

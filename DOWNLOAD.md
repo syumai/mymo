@@ -8,7 +8,20 @@ Thank you to [k1LoW](https://github.com/k1LoW) and the mo contributors for the M
 
 **[Install on Mac](https://syumai.github.io/mymo/mac.html)** · [Mac 版インストールガイド（日本語）](https://syumai.github.io/mymo/mac.html#ja)
 
-Use the [download page](https://syumai.github.io/mymo/) to choose the right installer. The extra archives and JSON files on GitHub support in-app updates.
+## Homebrew on macOS and Linux
+
+The [mymo formula](https://github.com/syumai/homebrew-tap/blob/main/Formula/mymo.rb) verifies the release archive and builds the app locally with Go. It includes the compiled web UI. On Linux, install GTK 3 and WebKitGTK 4.1 first.
+
+```sh
+brew install syumai/tap/mymo
+mymo README.md
+```
+
+On macOS, Homebrew keeps the app in its own directory. Launch it with `open "$(brew --prefix mymo)/mymo.app"`. Quit the app before running `brew update && brew upgrade syumai/tap/mymo`. In-app updates are disabled for this build.
+
+## Direct downloads
+
+Use the [download page](https://syumai.github.io/mymo/) to choose the right installer. The `-go.tar.gz` archive is a [build kit](README.md#build-from-a-release-with-go). For v0.1.1 it has a separate `.sha256` file. Other extra archives and JSON files support in-app updates.
 
 | System | Intel or AMD 64-bit | ARM 64-bit |
 | --- | --- | --- |
@@ -22,7 +35,7 @@ Use the [download page](https://syumai.github.io/mymo/) to choose the right inst
 
 Use SHA256SUMS from the same release to verify your download. Open the Help menu in mymo to find the bundled version of mo, the upstream repository and license notices.
 
-## Updates
+## In-app updates for direct downloads
 
 On first launch, choose **Manually**, **Notify Me** or **Install Automatically**. Background checks are off until you opt in. You can change this under **View → Settings → Update Settings**. To check now, use **Help → Check for Updates**.
 

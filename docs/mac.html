@@ -34,7 +34,10 @@ footer{border-top:1px solid #cedadd;margin-top:32px}
   <h1>Mac 版のインストール</h1>
   <p class="notice"><strong>“mymo” は開いていません</strong><br>
   Apple がマルウェアの有無を確認できないという警告なら、<strong>「完了」</strong>を押してアプリを残します。「ゴミ箱に入れる」を押すとアプリが削除されます。</p>
-  <h2>アプリケーションにコピーする</h2>
+  <h2>Homebrew でビルドして使う</h2>
+  <p><code>brew install syumai/tap/mymo</code> を実行すると、<a href="https://github.com/syumai/homebrew-tap">Homebrew</a> がこの Mac 上でアプリをビルドします。DMG のダウンロードは不要です。</p>
+  <p><code>mymo README.md</code> でファイルを開けます。更新には <code>brew upgrade syumai/tap/mymo</code> を使います。</p>
+  <h2>DMG からアプリケーションにコピーする</h2>
   <ol>
     <li><a href="index.html#downloads">配布ページ</a>の macOS 欄で <strong>Universal</strong> を選びます。Apple シリコンと Intel の両方に対応しています。</li>
     <li>ダウンロードした DMG を開き、<strong>mymo</strong> を<strong>「アプリケーション」</strong>にドラッグします。コピーが終わったらディスクイメージを取り出します。</li>
@@ -56,7 +59,10 @@ footer{border-top:1px solid #cedadd;margin-top:32px}
   <h1>Install mymo on Mac</h1>
   <p class="notice"><strong>Seeing “mymo” Not Opened?</strong><br>
   If Apple says it couldn’t verify that mymo is free of malware, click <strong>Done</strong> to keep the app. <strong>Move to Trash</strong> removes it.</p>
-  <h2>Copy mymo to Applications</h2>
+  <h2>Build locally with Homebrew</h2>
+  <p>Run <code>brew install syumai/tap/mymo</code> to build the app on this Mac with <a href="https://github.com/syumai/homebrew-tap">Homebrew</a>. You can skip the DMG steps below.</p>
+  <p>Open a file with <code>mymo README.md</code>. Update with <code>brew upgrade syumai/tap/mymo</code>.</p>
+  <h2>Copy mymo from the DMG to Applications</h2>
   <ol>
     <li>On the <a href="index.html#downloads">download page</a>, choose <strong>Universal</strong> under macOS. It works on both Apple silicon and Intel Macs.</li>
     <li>Open the downloaded DMG. Drag <strong>mymo</strong> into <strong>Applications</strong>. Once the copy finishes, eject the disk image.</li>

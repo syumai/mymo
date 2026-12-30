@@ -12,6 +12,17 @@ mymo adds native windows, file dialogs, file associations and desktop installers
 
 ![A Markdown document rendered by mo inside mymo](docs/preview.png)
 
+## Install with Homebrew
+
+On macOS and Linux, [syumai’s Homebrew tap](https://github.com/syumai/homebrew-tap) builds mymo locally with Go. Linux requires GTK 3 and WebKitGTK 4.1.
+
+```sh
+brew install syumai/tap/mymo
+mymo README.md
+```
+
+On Mac, you can also launch the app with `open "$(brew --prefix mymo)/mymo.app"`. For other installation methods, see the [download guide](DOWNLOAD.md).
+
 ## Read a document
 
 - Drop any combination of Markdown files and folders anywhere in the window. Switch between documents in mo’s sidebar.
@@ -29,7 +40,7 @@ Use **←** and **→** to read the previous or next document in sidebar order. 
 
 **File → New Window** (⌘N or Ctrl+N) opens another view of the current document. To compare two documents, choose **Open in new window** from a file’s menu or ⌘-click / Ctrl-click a Markdown link. Windows showing the same group share its file list, including additions, removals and reordering. Each window keeps its own selection, history and scroll position. Closing a window leaves the list intact.
 
-The app includes mo and its frontend. You do not need to install mo, Go or Node.js. MyGo routes requests to mo inside the app without opening a TCP port. As in mo, documents can load remote images and link to local files. Open documents you trust.
+The app includes mo and its frontend. Running it requires no separate installation of mo, Go or Node.js. MyGo routes requests to mo inside the app without opening a TCP port. As in mo, documents can load remote images and link to local files. Open documents you trust.
 
 ## Groups and page search
 
@@ -41,7 +52,17 @@ Choose **View → Find in Page** (⌘F or Ctrl+F) to highlight text in the curre
 
 ## Updates
 
-Open **Help → Check for Updates** or choose how to check in **View → Settings → Update Settings**. Background checks and automatic installation are opt-in. The app verifies signed updates from GitHub Releases. See [supported installations and OS security warnings](DOWNLOAD.md).
+For Homebrew, run `brew update && brew upgrade syumai/tap/mymo`. For builds with in-app updates, open **Help → Check for Updates** or choose how to check in **View → Settings → Update Settings**. Background checks and automatic installation are opt-in. The app verifies signed updates from GitHub Releases. See [supported installations and OS security warnings](DOWNLOAD.md).
+
+## Build from a release with Go
+
+Extract `mymo-X.Y.Z-go.tar.gz` from [GitHub Releases](https://github.com/syumai/mymo/releases/latest), including the hidden `.build` directory. In the extracted directory, use the Go version in `go.mod` or later and your platform’s standard build tools.
+
+```sh
+go tool mygo build -skip-dmg -skip-installer
+```
+
+The result is in `dist/<platform>-<architecture>/`. This kit includes mo’s compiled frontend, the MyGo CLI source and vendored Go dependencies. Building it needs no Node.js, pnpm or module downloads. In-app updates are disabled. To change the frontend, build from the repository as described below.
 
 ## Development
 
@@ -65,7 +86,9 @@ The smoke test opens two real WebViews and checks the shared file list, independ
 
 ## Packaging and releases
 
-On macOS, `make package` builds a universal DMG. To build every target, install NSIS with `brew install makensis` and run `make packages`. The resulting `dist/assets/` contains 11 packages and SHA256SUMS. Open `dist/index.html` for the offline download page.
+On macOS, `make package` builds a universal DMG. Run `make build-kit` to create the Go archive in `dist/build-kit/`. To build every target, install NSIS with `brew install makensis` and run `make packages`. The resulting `dist/assets/` contains 11 packages, the Go archive and SHA256SUMS. Open `dist/index.html` for the offline download page.
+
+After a stable release is published, the [tap workflow](https://github.com/syumai/homebrew-tap/actions/workflows/mymo.yml) checks for a new kit every six hours or on manual dispatch. Both macOS and Linux must pass installation tests before the formula is updated.
 
 The [Test workflow](.github/workflows/ci.yml) runs unit tests, Go vet and a real WebView smoke test on macOS, Linux and Windows for every pull request and push to main. The macOS job also builds all seven targets and verifies the package checksums.
 

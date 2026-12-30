@@ -21,6 +21,8 @@ release:
     [Mac installation guide](https://syumai.github.io/mymo/mac.html) ·
     [mo license](https://github.com/k1LoW/mo/blob/{{ .Env.MO_VERSION }}/LICENSE)
 
+    [Homebrew on macOS and Linux](https://github.com/syumai/homebrew-tap) builds locally with Go. Run `brew install syumai/tap/mymo` and use Homebrew for updates.
+
     macOS builds are signed ad hoc and have not been notarized. Windows installers are unsigned.
     In-app updates use signed archives. For Linux system packages, use your package manager.
   extra_files:

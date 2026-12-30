@@ -32,13 +32,16 @@ clean:
 VERSION ?= $(shell node -p 'require("./mygo.json").version')
 TARGETS = darwin/amd64,darwin/arm64,darwin/universal,windows/amd64,windows/arm64,linux/amd64,linux/arm64
 
-.PHONY: packages
-packages: prepare
+.PHONY: build-kit packages
+build-kit: prepare
+	sh scripts/build-kit.sh "$(VERSION)"
+
+packages: build-kit
 	$(MYGO) build -platform $(TARGETS) -version $(VERSION)
 	node scripts/collect.mjs $(VERSION)
 
 .PHONY: signed-packages release
-signed-packages: prepare
+signed-packages: build-kit
 	@test -n "$$MYGO_UPDATER_PRIVATE_KEY" || { echo "Missing MyGo update signing key"; exit 1; }
 	$(MYGO) build -platform $(TARGETS) -version $(VERSION)
 	node scripts/collect.mjs $(VERSION) --updates

@@ -44,6 +44,8 @@ if (process.argv[3] === "--updates") {
   }
 }
 const pages = process.argv[3] === "--pages";
+const kit = `mymo-${version}-go.tar.gz`;
+files.push("build-kit/" + kit);
 const site = pages ? ".build/pages" : "dist";
 const assets = pages ? `https://github.com/syumai/mymo/releases/download/v${version}` : "assets";
 if (pages) {
@@ -96,6 +98,7 @@ const page = readFileSync("docs/index.html", "utf8")
   .replace("{{version}}", "v" + version)
   .replace("{{mo}}", mo)
   .replace("{{assets}}", assets)
+  .replace("{{kit}}", assets + "/" + kit)
   .replace("{{downloads}}", html.join("\n"));
 writeFileSync(site + "/index.html", page);
 for (const file of ["resources/icon.png", "docs/preview.png", "docs/mac.html", "LICENSE", "LICENSE-mo"]) {

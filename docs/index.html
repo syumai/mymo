@@ -16,6 +16,8 @@ section{border-block:1px solid #cdd9de;padding:26px 0}h2{margin:0;font-size:23px
 .row{display:grid;align-items:center;grid-template-columns:1fr 3fr;gap:14px;padding:16px 0;border-bottom:1px solid #dde5e8}
 .downloads{display:flex;gap:8px;flex-wrap:wrap}.downloads a{display:inline-block;background:#274653;color:white;text-decoration:none;border-radius:7px;font-size:14px;font-weight:600;padding:7px 15px}.downloads a:hover{background:#406471}
 .guide{margin-top:8px;font-size:14px}footer{justify-content:flex-start}
+.brew{background:#e5eef0;border-radius:10px;padding:16px 20px;margin:16px 0;overflow-wrap:anywhere}
+.brew code{display:block;margin:6px 0;font-size:15px}.brew p{margin:0;font-size:15px}
 @media(max-width:760px){header{display:block;padding:32px 0}.row{display:block}h3{margin-bottom:10px}header img{margin-top:12px}}
 </style>
 <main>
@@ -30,12 +32,18 @@ section{border-block:1px solid #cdd9de;padding:26px 0}h2{margin:0;font-size:23px
 <img src="preview.png" alt="A local Markdown file rendered by mo in the mymo desktop app">
 </header>
 <section id="downloads"><h2>Download mymo {{version}}</h2>
+<div class="brew">
+<h3>Homebrew · macOS and Linux</h3>
+<code>brew install syumai/tap/mymo</code>
+<p>The <a href="https://github.com/syumai/homebrew-tap">Homebrew formula</a> builds mymo locally with Go. Run <kbd>mymo README.md</kbd> to open a file. Use <kbd>brew upgrade syumai/tap/mymo</kbd> for updates.</p>
+</div>
 {{downloads}}
 <h2 style="margin-top:24px">Install and update</h2>
 <p><strong>macOS</strong> — Open the DMG and drag mymo into Applications. Universal works on Intel and Apple silicon. The app is signed ad hoc and has no Apple notarization. If Apple can’t verify mymo, click <strong>Done</strong> to keep the app and follow the <a href="mac.html">Mac installation guide</a>.</p>
 <p><strong>Windows</strong> — Run the installer for your processor. The app requires WebView2. Both the app and installer are unsigned, so SmartScreen may warn you or block installation.</p>
 <p><strong>Linux</strong> — Install the DEB or RPM with your package manager, or extract the entire tar.gz into its own writable directory and run <code>./mymo</code>. Requires GTK 3 and WebKitGTK 4.1.</p>
-<p><strong>Updates</strong> — Choose manual checks, notifications or automatic installation in Settings. mymo verifies the signature of each in-app update. For DEB and RPM installs, download the next package here and use your package manager.</p>
+<p><strong>Direct download updates</strong> — Choose manual checks, notifications or automatic installation in Settings. mymo verifies the signature of each in-app update. For DEB and RPM installs, download the next package here and use your package manager.</p>
+<p><strong>Build locally</strong> — Download the <a href="{{kit}}">Go build kit</a> with the compiled web UI and Go dependencies. Follow the included README to build without Node.js or pnpm.</p>
 <a href="https://github.com/syumai/mymo/blob/main/DOWNLOAD.md">Installation guide ↗</a>
 </section>
 <footer>

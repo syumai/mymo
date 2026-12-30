@@ -74,6 +74,16 @@ func (msgs Messages) NewWindow() string {
 	return Catalog.Format(msgs.locale, "newWindow", nil)
 }
 
+// FindPage says "Find in Page…"
+// in the language the app shows.
+func FindPage() string { return In(i18n.Locale()).FindPage() }
+
+// FindPage says "Find in Page…"
+// in the language of msgs.
+func (msgs Messages) FindPage() string {
+	return Catalog.Format(msgs.locale, "findPage", nil)
+}
+
 // Settings says "Settings…"
 // in the language the app shows.
 func Settings() string { return In(i18n.Locale()).Settings() }
@@ -164,11 +174,11 @@ func (msgs Messages) EmptyFolder(folder string) string {
 	return Catalog.Format(msgs.locale, "emptyFolder", map[string]any{"folder": folder})
 }
 
-// AboutMenu says "About mymo and mo…"
+// AboutMenu says "About mymo"
 // in the language the app shows.
 func AboutMenu() string { return In(i18n.Locale()).AboutMenu() }
 
-// AboutMenu says "About mymo and mo…"
+// AboutMenu says "About mymo"
 // in the language of msgs.
 func (msgs Messages) AboutMenu() string {
 	return Catalog.Format(msgs.locale, "aboutMenu", nil)

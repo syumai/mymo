@@ -13,22 +13,30 @@ import (
 
 const upstreamURL = "https://github.com/k1LoW/mo"
 
+func aboutItem() *mygo.MenuItem {
+	return &mygo.MenuItem{Label: locales.AboutMenu(), Click: func(_ *mygo.MenuItem, w *mygo.Window) { about(w) }}
+}
+
 func helpMenu() *mygo.MenuItem {
 	return &mygo.MenuItem{Label: locales.Help(), Submenu: []*mygo.MenuItem{
-		{Label: locales.AboutMenu(), Click: func(_ *mygo.MenuItem, w *mygo.Window) { about(w) }},
+		aboutItem(),
 		updater.MenuItem(),
 		{Label: locales.Visit(), Click: func(*mygo.MenuItem, *mygo.Window) { external(upstreamURL) }},
 		{Label: locales.CreditsMenu(), Click: func(*mygo.MenuItem, *mygo.Window) { showLicenses() }},
 	}}
 }
 
-func about(w *mygo.Window) {
-	result, err := mygo.Dialog.Message(mygo.MessageOptions{
+func aboutOptions(w *mygo.Window) mygo.MessageOptions {
+	return mygo.MessageOptions{
 		Parent: w, Type: mygo.MessageInfo, Title: locales.AboutTitle(),
-		Message: fmt.Sprintf("mymo %s  ·  Powered by mo %s", mygo.App.Version(), version.Version),
+		Message: fmt.Sprintf("mymo %s\nPowered by k1LoW/mo v%s", mygo.App.Version(), version.Version),
 		Detail:  locales.Credits() + "\n\n" + upstreamURL + "\n\n" + locales.License(),
 		Buttons: []string{"OK", locales.VisitButton(), locales.Licenses()}, CancelButton: 0,
-	})
+	}
+}
+
+func about(w *mygo.Window) {
+	result, err := mygo.Dialog.Message(aboutOptions(w))
 	if err != nil {
 		mygo.Dialog.Error(locales.AboutTitle(), err.Error())
 		return

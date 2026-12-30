@@ -27,9 +27,17 @@ Open **View → Settings…** (⌘, or Ctrl+,) or use the sliders in the lower r
 
 Use **←** and **→** to read the previous or next document in sidebar order. Folded folders are skipped in the visible tree. The keys stop at the first and last documents and leave search fields and dialogs alone.
 
-**File → New Window** (⌘N or Ctrl+N) opens another view of the current document. To compare two documents, choose **Open in new window** from a file’s menu or ⌘-click / Ctrl-click a Markdown link. All windows in the same app session share the file list, including additions, removals and reordering. Each window keeps its own selection, history and scroll position. Closing a window leaves the list intact.
+**File → New Window** (⌘N or Ctrl+N) opens another view of the current document. To compare two documents, choose **Open in new window** from a file’s menu or ⌘-click / Ctrl-click a Markdown link. Windows showing the same group share its file list, including additions, removals and reordering. Each window keeps its own selection, history and scroll position. Closing a window leaves the list intact.
 
 The app includes mo and its frontend. You do not need to install mo, Go or Node.js. MyGo routes requests to mo inside the app without opening a TCP port. As in mo, documents can load remote images and link to local files. Open documents you trust.
+
+## Groups and page search
+
+Use **+** beside the group selector to name a group. Files you pick or drop go into the selected group. Switch groups independently in each window, or move a file to another group from the sidebar. Click **×** beside an empty group to remove it. Group names are saved locally. Files are shared for the current app session.
+
+Choose **View → Find in Page** (⌘F or Ctrl+F) to highlight text in the current document. Use Enter and Shift+Enter to move between matches and Escape to dismiss the bar. The magnifying glass in the toolbar still searches files across the current group.
+
+**About mymo** shows the bundled version of mo with credits to k1LoW and links to the project and license notices.
 
 ## Updates
 

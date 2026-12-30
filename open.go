@@ -20,14 +20,14 @@ func markdown(path string) bool {
 
 // Keep the first successful selection active. mo deduplicates files already
 // open, including files selected both directly and through a folder.
-func openPaths(ctx context.Context, state *mo.State, paths []string) (string, error) {
+func openPaths(ctx context.Context, state *mo.State, group string, paths []string) (string, error) {
 	var active string
 	var firstErr error
 	for _, path := range paths {
 		if err := ctx.Err(); err != nil {
 			return active, err
 		}
-		id, err := addPath(ctx, state, path)
+		id, err := addPath(ctx, state, group, path)
 		active = cmp.Or(active, id)
 		firstErr = cmp.Or(firstErr, err)
 	}
@@ -37,7 +37,7 @@ func openPaths(ctx context.Context, state *mo.State, paths []string) (string, er
 	return active, firstErr
 }
 
-func addPath(ctx context.Context, state *mo.State, path string) (string, error) {
+func addPath(ctx context.Context, state *mo.State, group, path string) (string, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return "", err
@@ -47,16 +47,16 @@ func addPath(ctx context.Context, state *mo.State, path string) (string, error) 
 		return "", err
 	}
 	if info.IsDir() {
-		return addFolder(ctx, state, abs)
+		return addFolder(ctx, state, group, abs)
 	}
 	if !info.Mode().IsRegular() || !markdown(abs) {
 		return "", nil // Ignore unrelated files in a mixed drop.
 	}
-	return add(state, abs)
+	return add(state, group, abs)
 }
 
-func add(state *mo.State, abs string) (string, error) {
-	f, err := state.AddFile(abs, mo.DefaultGroup)
+func add(state *mo.State, group, abs string) (string, error) {
+	f, err := state.AddFile(abs, group)
 	if err != nil {
 		return "", err
 	}
@@ -65,7 +65,7 @@ func add(state *mo.State, abs string) (string, error) {
 
 // Walk a literal root (including names with glob characters). Avoid following
 // symlinks out of the folder. Each document keeps mo's regular live preview.
-func addFolder(ctx context.Context, state *mo.State, dir string) (string, error) {
+func addFolder(ctx context.Context, state *mo.State, group, dir string) (string, error) {
 	var active string
 	var firstErr error
 	err := fs.WalkDir(mo.FolderFS(dir), ".", func(name string, d fs.DirEntry, err error) error {
@@ -85,7 +85,7 @@ func addFolder(ctx context.Context, state *mo.State, dir string) (string, error)
 		if !d.Type().IsRegular() || !markdown(name) {
 			return nil
 		}
-		id, err := add(state, filepath.Join(dir, filepath.FromSlash(name)))
+		id, err := add(state, group, filepath.Join(dir, filepath.FromSlash(name)))
 		if err != nil {
 			firstErr = cmp.Or(firstErr, err)
 			return nil

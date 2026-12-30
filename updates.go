@@ -10,7 +10,7 @@ import (
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/plugins/updater"
 	"github.com/egoist/mygo/plugins/updater/native"
-	mo "github.com/k1LoW/mo/desktop"
+
 	"github.com/syumai/mymo/locales"
 )
 
@@ -70,8 +70,13 @@ func updatePreferences(win *mygo.Window) {
 
 type updateSession struct {
 	Version string
-	Files   []string
-	Windows []string
+	Files   map[string][]string
+	Windows []windowSelection
+}
+
+type windowSelection struct {
+	Group string
+	File  string
 }
 
 func (app *desktop) saveForUpdate() {
@@ -79,11 +84,11 @@ func (app *desktop) saveForUpdate() {
 	if err != nil {
 		return
 	}
-	session := updateSession{Version: mygo.App.Version()}
+	session := updateSession{Version: mygo.App.Version(), Files: make(map[string][]string)}
 	for _, group := range app.state.Groups() {
 		for _, file := range group.Files {
 			if file.Path != "" {
-				session.Files = append(session.Files, file.Path)
+				session.Files[group.Name] = append(session.Files[group.Name], file.Path)
 			}
 		}
 	}
@@ -93,7 +98,7 @@ func (app *desktop) saveForUpdate() {
 		}
 		u, err := url.Parse(win.Page().URL())
 		if err == nil {
-			session.Windows = append(session.Windows, u.Query().Get("file"))
+			session.Windows = append(session.Windows, windowSelection{windowGroup(win), u.Query().Get("file")})
 		}
 	}
 	if len(session.Windows) == 0 || len(session.Files) == 0 {
@@ -124,16 +129,24 @@ func (app *desktop) restoreAfterUpdate() *viewer {
 		return nil
 	}
 	// Replay only local documents. Never load a URL from the saved session.
-	for _, file := range session.Files {
-		if validDocument(file) {
-			_, _ = add(app.state, file)
+	for group, files := range session.Files {
+		if _, valid := parseGroup("/g/" + group); !valid {
+			continue
+		}
+		for _, file := range files {
+			if validDocument(file) {
+				_, _ = add(app.state, group, file)
+			}
 		}
 	}
 	var first *viewer
-	for _, id := range session.Windows {
-		target := "/"
-		if id != "" && app.state.FindFile(id, mo.DefaultGroup) != nil {
-			target += "?file=" + url.QueryEscape(id)
+	for _, win := range session.Windows {
+		target := groupPath(win.Group)
+		if _, valid := parseGroup("/g/" + win.Group); !valid {
+			continue
+		}
+		if win.File != "" && app.state.FindFile(win.File, win.Group) != nil {
+			target += "?file=" + url.QueryEscape(win.File)
 		}
 		v := app.newWindow(target)
 		if first == nil {

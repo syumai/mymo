@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/egoist/mygo"
+	"github.com/egoist/mygo/plugins/updater"
 	"github.com/egoist/mygo/ui"
 	"github.com/k1LoW/donegroup"
 	mo "github.com/k1LoW/mo/desktop"
@@ -101,7 +102,11 @@ func (app *desktop) menu() {
 		}
 	}
 	mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
-		{Role: mygo.RoleAppMenu},
+		{Role: mygo.RoleAppMenu, Submenu: []*mygo.MenuItem{
+			aboutItem(), updater.MenuItem(), mygo.Separator(), {Role: mygo.RoleServices},
+			mygo.Separator(), {Role: mygo.RoleHide}, {Role: mygo.RoleHideOthers}, {Role: mygo.RoleUnhide},
+			mygo.Separator(), {Role: mygo.RoleQuit},
+		}},
 		{Label: locales.File(), Submenu: []*mygo.MenuItem{
 			{Label: locales.NewWindow(), Accelerator: "CmdOrCtrl+N", Click: func(_ *mygo.MenuItem, w *mygo.Window) { app.duplicate(w) }},
 			{Label: locales.OpenFiles(), Accelerator: "CmdOrCtrl+O", Click: pick(false)},
@@ -110,6 +115,11 @@ func (app *desktop) menu() {
 		}},
 		{Role: mygo.RoleEditMenu},
 		{Label: locales.View(), Submenu: []*mygo.MenuItem{
+			{Label: locales.FindPage(), Accelerator: "CmdOrCtrl+F", Click: func(_ *mygo.MenuItem, w *mygo.Window) {
+				if v := app.active(w); v != nil {
+					go v.win.Page().Eval("window.dispatchEvent(new Event('mymo-find'))")
+				}
+			}},
 			{Label: locales.Settings(), Accelerator: "CmdOrCtrl+,", Click: func(_ *mygo.MenuItem, w *mygo.Window) {
 				if v := app.active(w); v != nil {
 					go v.win.Page().Eval("document.getElementById('mymo-preferences')?.click()")
@@ -159,6 +169,35 @@ func (app *desktop) newWindow(raw string) *viewer {
 	return v
 }
 
+// The desktop path namespace keeps group names distinct from mo assets.
+func groupPath(name string) string {
+	if name == mo.DefaultGroup || name == "" {
+		return "/"
+	}
+	return "/g/" + url.PathEscape(name)
+}
+
+func parseGroup(path string) (string, bool) {
+	if path == "/" || path == "" {
+		return mo.DefaultGroup, true
+	}
+	name, ok := strings.CutPrefix(path, "/g/")
+	if !ok || name == "" || strings.Contains(name, "/") {
+		return "", false
+	}
+	group, err := mo.ResolveGroupName(name)
+	return group, err == nil
+}
+
+func windowGroup(win *mygo.Window) string {
+	if u, err := url.Parse(win.Page().URL()); err == nil {
+		if name, valid := parseGroup(u.Path); valid {
+			return name
+		}
+	}
+	return mo.DefaultGroup
+}
+
 // Direct and relative links must refer to a file already registered by mo.
 func (v *viewer) canOpenWindow(raw string) bool {
 	u, err := url.Parse(raw)
@@ -173,12 +212,12 @@ func (v *viewer) canOpenWindow(raw string) bool {
 	if q.Get("open") != "" && q.Get("file") != "" {
 		return false
 	}
-	if id == "" {
-		return u.Path == "/" && u.RawQuery == ""
+	group, valid := parseGroup(u.Path)
+	if !valid {
+		return false
 	}
-	group := strings.Trim(u.Path, "/")
-	if group == "" {
-		group = mo.DefaultGroup
+	if id == "" {
+		return u.RawQuery == ""
 	}
 	f := v.state.FindFile(id, group)
 	return f != nil && f.Path != ""

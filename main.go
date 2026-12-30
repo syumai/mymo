@@ -30,7 +30,7 @@ type viewer struct {
 	opening bool
 	state   *mo.State
 	win     *mygo.Window
-	pending []string
+	pending []openBatch
 }
 
 func (v *viewer) bind(app *desktop) {
@@ -99,24 +99,31 @@ func (v *viewer) pick(folder bool) {
 	v.open(paths)
 }
 
+type openBatch struct {
+	group string
+	paths []string
+}
+
 // Queue native events on the UI thread and scan one selection at a time
 // in the background.
 func (v *viewer) open(paths []string) {
-	v.pending = append(v.pending, paths...)
+	if len(paths) > 0 {
+		v.pending = append(v.pending, openBatch{group: windowGroup(v.win), paths: paths})
+	}
 	if v.opening || len(v.pending) == 0 {
 		return
 	}
-	batch := v.pending
-	v.pending = nil
+	batch := v.pending[0]
+	v.pending = v.pending[1:]
 	v.opening = true
 	donegroup.Go(v.ctx, func() error {
-		id, err := openPaths(v.ctx, v.state, batch)
+		id, err := openPaths(v.ctx, v.state, batch.group, batch.paths)
 		mygo.RunOnMain(func() {
 			if v.win.IsDestroyed() {
 				return
 			}
-			if id != "" {
-				v.show(id)
+			if id != "" && windowGroup(v.win) == batch.group {
+				v.show(batch.group, id)
 			}
 			if err != nil {
 				mygo.Dialog.Error(locales.OpenError(), err.Error())
@@ -128,8 +135,8 @@ func (v *viewer) open(paths []string) {
 	})
 }
 
-func (v *viewer) show(id string) {
-	if err := v.win.Page().LoadURL("/?file=" + url.QueryEscape(id)); err != nil {
+func (v *viewer) show(group, id string) {
+	if err := v.win.Page().LoadURL(groupPath(group) + "?file=" + url.QueryEscape(id)); err != nil {
 		log.Print(err)
 	}
 	if v.win.IsMinimized() {

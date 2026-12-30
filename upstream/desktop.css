@@ -15,7 +15,7 @@ main .markdown-body {
 main .markdown-body :is(pre, code, kbd, samp) {
   font-family: var(--mymo-code, var(--fontStack-monospace));
 }
-#mymo-settings {
+#mymo-settings, #mymo-group-dialog {
   color: var(--color-gh-text);
   background: var(--color-gh-bg);
   border: 1px solid var(--color-gh-border);
@@ -27,9 +27,9 @@ main .markdown-body :is(pre, code, kbd, samp) {
   font-size: 14px;
   box-shadow: 0 16px 52px #0002;
 }
-#mymo-settings::backdrop { background: #08142155; }
-#mymo-settings label { display: block; margin-top: 16px; font-weight: 500; }
-#mymo-settings select {
+#mymo-group-dialog::backdrop, #mymo-settings::backdrop { background: #08142155; }
+#mymo-group-dialog label, #mymo-settings label { display: block; margin-top: 16px; font-weight: 500; }
+#mymo-group-dialog input, #mymo-settings select {
   margin-top: 5px;
   padding: 7px;
   width: 100%;
@@ -39,3 +39,8 @@ main .markdown-body :is(pre, code, kbd, samp) {
   color: inherit;
   font-weight: normal;
 }
+::highlight(mymo-matches) { background-color: #ffe581; color: #191919; }
+::highlight(mymo-current) { background-color: #ff963c; color: #191919; }
+#mymo-find button { font-size: 18px; width: 26px; border-radius: 4px; cursor: pointer; }
+#mymo-find button:disabled { opacity: .4; cursor: default; }
+#mymo-find button:hover { background: var(--color-gh-bg-hover); }

@@ -24,7 +24,7 @@ for (const path of readdirSync(dest, { recursive: true, withFileTypes: true })) 
 // A build-only override keeps the real mo dependency visible to Dependabot.
 writeFileSync("go.work", `go ${mod.Go}\n\nuse .\n\nreplace ${mo.Path} => ./${dest}\n`);
 cpSync(join(frontend, "src/hooks/useSSE.ts"), join(frontend, "src/hooks/useMoSSE.ts"));
-for (const file of ["hooks/useSSE.ts", "components/RestartButton.tsx", "components/EmptyGroupMessage.tsx", "hooks/useFileDrop.ts", "components/DropOverlay.tsx"]) {
+for (const file of ["components/GroupDropdown.tsx", "hooks/useSSE.ts", "components/RestartButton.tsx", "components/EmptyGroupMessage.tsx", "hooks/useFileDrop.ts", "components/DropOverlay.tsx"]) {
   const target = join(frontend, "src", file);
   if (!existsSync(target)) throw Error("mo integration changed at " + file);
   cpSync(join("upstream", file.split("/").pop()), target);
@@ -35,6 +35,9 @@ cpSync("resources/icon.png", join(frontend, "public/mymo.png"));
 const appPath = join(frontend, "src/App.tsx");
 let app = readFileSync(appPath, "utf8");
 for (const [marker, replacement] of [
+  ['<main className="flex-1 flex flex-col overflow-hidden">', '<main className="flex-1 flex flex-col overflow-hidden"><PageFind />'],
+  ["import { GroupDropdown }", "import { GroupDropdown, useDesktopGroups }"],
+  ["const [groups, setGroups] = useState<Group[]>([]);", "const [groups, setGroups] = useDesktopGroups();"],
   ["setActiveFileId(matched[matched.length - 1].id);",
    "setActiveFileId(current => current ?? matched[matched.length - 1].id);"],
   ["  const handleFileOpened = useCallback(",
@@ -43,7 +46,16 @@ for (const [marker, replacement] of [
   if (app.split(marker).length !== 2) throw Error("Review mo navigation change: " + marker);
   app = app.replace(marker, replacement);
 }
-writeFileSync(appPath, 'import { usePageKeys } from "./hooks/usePageKeys";\n' + app);
+cpSync("upstream/PageFind.tsx",join(frontend,"src/PageFind.tsx"));
+writeFileSync(appPath, 'import { PageFind } from "./PageFind";\nimport { usePageKeys } from "./hooks/usePageKeys";\n' + app);
+// Keep user labels (including non-ASCII text) out of the asset namespace.
+const paths = join(frontend, "src/utils/groups.ts");
+const original = readFileSync(paths, "utf8");
+const adapted = original
+  .replace('return path || "default";', 'return path.startsWith("g/") ? decodeURIComponent(path.slice(2)) : "default";')
+  .replace('`/${groupName}`', '`/g/${encodeURIComponent(groupName)}`');
+if (!adapted.includes('decodeURIComponent') || !adapted.includes('/g/')) throw Error("Review mo group paths");
+writeFileSync(paths, adapted);
 cpSync("upstream/usePageKeys.ts", join(frontend, "src/hooks/usePageKeys.ts"));
 cpSync("upstream/Settings.tsx", join(frontend, "src/components/Settings.tsx"));
 cpSync("upstream/desktop.ts", join(frontend, "src/desktop.ts"));

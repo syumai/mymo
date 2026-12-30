@@ -36,11 +36,11 @@ func TestOpen(t *testing.T) {
 	if err := os.WriteFile(path, []byte("# Hello"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	id, err := openPaths(t.Context(), state, []string{path})
+	id, err := openPaths(t.Context(), state, "default", []string{path})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if again, err := openPaths(t.Context(), state, []string{path}); err != nil || again != id || len(state.Groups()[0].Files) != 1 {
+	if again, err := openPaths(t.Context(), state, "default", []string{path}); err != nil || again != id || len(state.Groups()[0].Files) != 1 {
 		t.Fatalf("reopen got %q, %v", again, err)
 	}
 	for _, bad := range []string{"missing.md", "script.js", "binary.md"} {
@@ -54,7 +54,7 @@ func TestOpen(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		if _, err := openPaths(t.Context(), state, []string{path}); err == nil {
+		if _, err := openPaths(t.Context(), state, "default", []string{path}); err == nil {
 			t.Errorf("accepted %s", bad)
 		}
 	}
@@ -132,7 +132,7 @@ func TestWebView2OpenAndRefresh(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	id, err := openPaths(t.Context(), state, []string{first})
+	id, err := openPaths(t.Context(), state, "default", []string{first})
 	if err != nil {
 		t.Fatal(err)
 	}

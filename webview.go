@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"net/http"
 	"os"
+	"slices"
+	"strings"
 
 	mo "github.com/k1LoW/mo/desktop"
 )
@@ -27,13 +29,15 @@ func webView2(next http.Handler) http.Handler {
 func revisions(state *mo.State) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		files := map[string]string{}
-		for _, group := range state.Groups() {
+		groups := state.Groups()
+		slices.SortFunc(groups, func(a, b mo.Group) int { return strings.Compare(a.Name, b.Name) })
+		for _, group := range groups {
 			for pos, f := range group.Files {
 				rev := fmt.Sprintf("%s/%d", group.Name, pos)
 				if info, err := os.Stat(f.Path); err == nil {
 					rev += fmt.Sprintf("/%d/%d", info.ModTime().UnixNano(), info.Size())
 				}
-				files[f.ID] = rev
+				files[f.ID] += rev + "\n"
 			}
 		}
 		w.Header().Set("Content-Type", "application/json")

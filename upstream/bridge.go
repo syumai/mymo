@@ -10,9 +10,11 @@ import (
 )
 
 type State = server.State
+type Group = server.Group
 
 const DefaultGroup = server.DefaultGroup
 
+var ResolveGroupName = server.ResolveGroupName
 var NewState = server.NewState
 var NewHandler = server.NewHandler
 

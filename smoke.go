@@ -30,7 +30,7 @@ func init() {
 			log.Fatal(err)
 		}
 	}
-	write(first, "# First\n\n日本語の本文\n\n[Next](second.md)")
+	write(first, "# First\n\n日本語の本文、日本**語**。\n\n[Next](second.md)")
 	write(second, "# Second")
 	folder := filepath.Join(dir, "folder")
 	if err := os.MkdirAll(filepath.Join(folder, "nested"), 0700); err != nil {
@@ -99,6 +99,25 @@ func init() {
 			click(`button[aria-label="Open Files…"]`)
 			wait("First")
 			waitFor("return document.querySelector('.markdown-body')?.lang", "ja")
+			run := func(script string) {
+				if _, err := page.Eval(script); err != nil {
+					log.Fatal(err)
+				}
+			}
+			run(`document.body.dispatchEvent(new KeyboardEvent("keydown",{key:"f",ctrlKey:true,bubbles:true}))`)
+			waitFor("return document.activeElement?.getAttribute('aria-label')", "Find in Page")
+			run(`const input=document.querySelector("#mymo-find input");
+                Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value").set.call(input,"日本語");
+                input.dispatchEvent(new Event("input",{bubbles:true}))`)
+			count := "return document.querySelector('#mymo-find output')?.textContent"
+			waitFor(count, "1 / 2")
+			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))`)
+			waitFor(count, "2 / 2")
+			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",shiftKey:true,bubbles:true}))`)
+			waitFor(count, "1 / 2")
+			waitFor(`return !CSS.highlights || CSS.highlights.has("mymo-current") ? "ready" : ""`, "ready")
+			run(`document.activeElement.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))`)
+			waitFor("return document.getElementById('mymo-find') ? 'open' : 'closed'", "closed")
 			if ok, err := page.Eval(`return !!document.querySelector('[title$="third.md"]')`); err != nil || ok != true {
 				log.Fatal("multiple selection failed: ", err)
 			}
@@ -184,6 +203,36 @@ func init() {
 			waitFor("return document.querySelector('#mymo-preferences')?.title", "設定")
 			wait("Folder")
 			waitFor("return document.querySelector('button[aria-label=サイドバー]')?.title", "サイドバーの表示を切り替える")
+			// Use a fresh group, then open from the picker and switch back.
+			mygo.RunOnMain(func() { other = app.duplicate(w) })
+			page = other.win.Page()
+			wait("Folder")
+			page = w.Page()
+			newGroup := filepath.Base(dir) + " 資料"
+			click("#mymo-new-group")
+			if _, err := page.Eval(fmt.Sprintf(`const dialog=document.querySelector("#mymo-group-dialog");
+                dialog.querySelector("input").value=%q;
+                dialog.querySelector("form").requestSubmit()`, newGroup)); err != nil {
+				log.Fatal(err)
+			}
+			groupValue := "return document.getElementById('mymo-groups')?.value"
+			waitFor(groupValue, newGroup)
+			wait("mymo")
+			click("main button")
+			wait("First")
+			waitFor(groupValue, newGroup)
+			waitFor("return String(document.querySelectorAll('aside nav a').length)", "2")
+			page = other.win.Page()
+			waitFor(groupValue, "default")
+			waitFor("return String(document.getElementById('mymo-groups').options.length >= 2)", "true")
+			page = w.Page()
+			if _, err := page.Eval(`const groups=document.getElementById("mymo-groups"); groups.value="default";groups.dispatchEvent(new Event("change",{bubbles:true}));`); err != nil {
+				log.Fatal(err)
+			}
+			waitFor(groupValue, "default")
+			if _, err := page.Eval(fmt.Sprintf(`localStorage.removeItem("mymo-group:"+%q)`, newGroup)); err != nil {
+				log.Fatal(err)
+			}
 			fmt.Println("WebView smoke test passed")
 		}()
 	})

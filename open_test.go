@@ -48,7 +48,7 @@ func TestMixedDrop(t *testing.T) {
 	if err := os.Symlink(dir, filepath.Join(root, "loop")); err != nil {
 		t.Log(err)
 	}
-	id, err := openPaths(t.Context(), state, []string{css, root, nested, extra, filepath.Dir(other), root})
+	id, err := openPaths(t.Context(), state, "default", []string{css, root, nested, extra, filepath.Dir(other), root})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +64,7 @@ func TestMixedDrop(t *testing.T) {
 	if selected != readme || !slices.Equal(got, []string{readme, first, nested, extra, other}) {
 		t.Fatalf("selected %q, files %v", selected, got)
 	}
-	id, err = openPaths(t.Context(), state, []string{extra, first})
+	id, err = openPaths(t.Context(), state, "default", []string{extra, first})
 	if err != nil || id != files[3].ID || len(state.Groups()[0].Files) != len(got) {
 		t.Fatalf("reopen multiple files: %q, %v", id, err)
 	}
@@ -73,22 +73,22 @@ func TestMixedDrop(t *testing.T) {
 func TestOpenSelectionErrors(t *testing.T) {
 	state := newState(t)
 	empty := t.TempDir()
-	if id, err := openPaths(t.Context(), state, nil); err != nil || id != "" {
+	if id, err := openPaths(t.Context(), state, "default", nil); err != nil || id != "" {
 		t.Fatalf("cancel: %q, %v", id, err)
 	}
-	if id, err := openPaths(t.Context(), state, []string{empty}); err == nil || id != "" {
+	if id, err := openPaths(t.Context(), state, "default", []string{empty}); err == nil || id != "" {
 		t.Fatalf("empty: %q, %v", id, err)
 	}
 	file := filepath.Join(t.TempDir(), "ok.md")
 	if err := os.WriteFile(file, []byte("# Good"), 0600); err != nil {
 		t.Fatal(err)
 	}
-	if id, err := openPaths(t.Context(), state, []string{empty, file}); err == nil || id == "" {
+	if id, err := openPaths(t.Context(), state, "default", []string{empty, file}); err == nil || id == "" {
 		t.Fatalf("partial selection: %q, %v", id, err)
 	}
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := openPaths(ctx, state, []string{file}); !errors.Is(err, context.Canceled) {
+	if _, err := openPaths(ctx, state, "default", []string{file}); !errors.Is(err, context.Canceled) {
 		t.Fatalf("canceled scan: %v", err)
 	}
 }

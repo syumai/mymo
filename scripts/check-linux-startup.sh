@@ -13,7 +13,13 @@ stop_viewer() {
 }
 cleanup() {
   stop_viewer
-  rm -r -- "$work"
+  # WebKit child processes may still flush cache files after the viewer exits.
+  cd /
+  for delay in 0.1 0.3 1; do
+    rm -rf -- "$work" 2>/dev/null && return 0
+    sleep "$delay"
+  done
+  rm -rf -- "$work"
 }
 trap cleanup EXIT
 

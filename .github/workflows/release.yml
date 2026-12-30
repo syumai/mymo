@@ -36,6 +36,7 @@ jobs:
             dist/assets/
             dist/index.html
             dist/mac.html
+            dist/layout.css
             dist/icon.png
             dist/preview.png
             dist/LICENSE*
